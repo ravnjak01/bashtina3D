@@ -4,9 +4,9 @@ import * as maplibregl from 'maplibre-gl';
 import type { ExpressionSpecification, GeoJSONSource } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import mapLibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
-import type { FeatureCollection, Point } from 'geojson';
+import type { FeatureCollection, Point ,Polygon,MultiPolygon,Position,Feature} from 'geojson';
 import { CATEGORY_COLORS } from '../categories';
-
+import bihGeoJson from "../assets/geoBoundaries-BIH.geo.json";
 maplibregl.setWorkerUrl(mapLibreWorkerUrl);
 
 const EMPTY: FeatureCollection = { type: 'FeatureCollection', features: [] };
@@ -15,6 +15,95 @@ const colorExpr = [
   ...Object.entries(CATEGORY_COLORS).flat(),
   '#6b7280',
 ] as unknown as ExpressionSpecification;
+
+const TIERS: [number, number][] = [
+  [0, 40],
+  [5, 25],
+  [8, 15],
+  [10, 5],
+  [12, 0]
+];
+
+const rankFilter = (): maplibregl.FilterSpecification => ['step', ['zoom'],
+  ['>=', ['get', 'rank'], TIERS[0][1]],
+  ...TIERS.slice(1).flatMap(([z, r]) => [z, ['>=', ['get', 'rank'], r]]),
+] as unknown as maplibregl.FilterSpecification;
+
+
+const labelFilter: maplibregl.FilterSpecification = [
+  'step',
+  ['zoom'],
+  ['>=', ['get', 'rank'], 80],
+  6, ['>=', ['get', 'rank'], 60],
+  8, ['>=', ['get', 'rank'], 40],
+  10, ['>=', ['get', 'rank'], 20],
+  12, ['>=', ['get', 'rank'], 0]
+];
+
+
+
+// Osigurava da prsten bude u smjeru kazaljke na satu (clockwise) za GeoJSON rupu
+function ensureClockwise(ring: Position[]): Position[] {
+  let area = 0;
+  for (let i = 0, len = ring.length; i < len; i++) {
+    const [x1, y1] = ring[i];
+    const [x2, y2] = ring[(i + 1) % len];
+    area += (x2 - x1) * (y2 + y1);
+  }
+  return area > 0 ? [...ring].reverse() : ring;
+}
+
+// Osigurava counter-clockwise za vanjski okvir svijeta
+function ensureCounterClockwise(ring: Position[]): Position[] {
+  let area = 0;
+  for (let i = 0, len = ring.length; i < len; i++) {
+    const [x1, y1] = ring[i];
+    const [x2, y2] = ring[(i + 1) % len];
+    area += (x2 - x1) * (y2 + y1);
+  }
+  return area < 0 ? [...ring].reverse() : ring;
+}
+
+
+//funkcija koja stvara GeoJSON za masku zemlje, gdje je vanjski prsten svijeta i unutarnji prstenovi su rupe (granice zemlje)
+export function createCountryMaskGeoJSON(
+  countryGeoJson: Feature<Polygon | MultiPolygon> | Polygon | MultiPolygon
+): GeoJSON.FeatureCollection<Polygon> {
+  const geom = "geometry" in countryGeoJson ? countryGeoJson.geometry : countryGeoJson;
+
+  const polygons: Position[][][] =
+    geom.type === "Polygon" ? [geom.coordinates] : geom.coordinates;
+
+  // Svaki prsten (vanjski prsten svakog poligona) postaje rupa unutar globalnog poligona
+  const holes: Position[][] = [];
+  for (const poly of polygons) {
+    if (poly.length > 0 && poly[0].length >= 4) {
+      holes.push(ensureClockwise(poly[0]));
+    }
+  }
+
+  const worldRing: Position[] = ensureCounterClockwise([
+    [-180, -85.05112878],
+    [180, -85.05112878],
+    [180, 85.05112878],
+    [-180, 85.05112878],
+    [-180, -85.05112878],
+  ]);
+
+  return {
+    type: "FeatureCollection",
+    features: [
+      {
+        type: "Feature",
+        properties: {},
+        geometry: {
+          type: "Polygon",
+          coordinates: [worldRing, ...holes],
+        },
+      },
+    ],
+  };
+}
 
 interface Props { data: FeatureCollection; onSelect: (slug: string) => void }
 
@@ -27,6 +116,9 @@ export default function MapView({ data, onSelect }: Props) {
   dataRef.current = data;
   onSelectRef.current = onSelect;
 
+
+ 
+
   // init once
   useEffect(() => {
     const map = new maplibregl.Map({
@@ -38,13 +130,61 @@ export default function MapView({ data, onSelect }: Props) {
     mapRef.current = map;
     map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-right');
 
+
+  
     const demTiles = ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'];
 const demSource = {
   type: 'raster-dem' as const, encoding: 'terrarium' as const, tileSize: 256, maxzoom: 15,
   tiles: demTiles, attribution: 'Terrain: Mapzen / AWS Open Data',
 };
 
-    map.on('load', () => {
+
+
+    map.on('load', async () => {
+  
+
+
+      //dodao masku za BiH
+const countryFeature =
+    bihGeoJson.type === "FeatureCollection" ? bihGeoJson.features[0] : bihGeoJson;
+  const maskData = createCountryMaskGeoJSON(
+    countryFeature as Feature<Polygon | MultiPolygon>
+  );
+
+
+        map.addSource("country-mask", {
+    type: "geojson",
+    data: maskData,
+  });
+
+  map.addLayer({
+    id: "country-mask-fill",
+    type: "fill",
+    source: "country-mask",
+    paint: {
+      "fill-color": "#efeae1",
+      "fill-opacity": 0.75, // pojačaj na 1.0 ako želiš potpuno sakriti vanjski dio
+    },
+  });
+
+  map.addSource('country-boundary', {
+    type: 'geojson',
+    data: maskData,  // koristi isti maskirani GeoJSON za granicu
+  });
+
+  //kraj dijela za masku
+  map.addLayer({
+    id: 'country-border-line',
+    type: 'line',
+    source: 'country-boundary',
+    paint: {
+      'line-color': '#38bdf8',
+      'line-width': 2,
+    },
+  });
+
+  
+
       // --- terrain (AWS open Terrarium tiles, no key) ---
       map.addSource('dem', demSource);
       map.addSource('dem-hillshade', demSource);
@@ -54,28 +194,41 @@ const demSource = {
       map.setTerrain({ source: 'dem', exaggeration: 1.3 });
 
       // --- sites, clustered ---
-      map.addSource('sites', { type: 'geojson', data: dataRef.current, cluster: true, clusterRadius: 50, clusterMaxZoom: 12 });
+     map.addSource('sites', { type: 'geojson', data: dataRef.current }); 
 
-      map.addLayer({ id: 'clusters', type: 'circle', source: 'sites', filter: ['has', 'point_count'],
-        paint: {
-          'circle-color': '#1e293b', 'circle-opacity': 0.85,
-          'circle-radius': ['step', ['get', 'point_count'], 16, 10, 20, 50, 26],
-          'circle-stroke-width': 2, 'circle-stroke-color': '#fff',
-        } });
-      map.addLayer({ id: 'cluster-count', type: 'symbol', source: 'sites', filter: ['has', 'point_count'],
-        layout: { 'text-field': ['get', 'point_count_abbreviated'], 'text-size': 12, 'text-font': ['Noto Sans Bold'] },
-        paint: { 'text-color': '#fff' } });
-      map.addLayer({ id: 'site-points', type: 'circle', source: 'sites', filter: ['!', ['has', 'point_count']],
-        paint: {
-          'circle-color': colorExpr, 'circle-radius': 8,
-          'circle-stroke-width': 2, 'circle-stroke-color': '#fff',
-        } });
+     map.addLayer({
+  id: 'site-points', type: 'circle', source: 'sites',
+  filter: ['has','name'],
+  paint: {
+    'circle-color': colorExpr,
+  'circle-radius': [
+  'interpolate',
+  ['linear'],
+  ['get', 'rank'],
+  0, 5,
+  40, 7,
+  70, 10,
+  100, 13,
+  150, 16
+],
+    'circle-stroke-width': 2, 'circle-stroke-color': '#fff',
+  },
+});
 
-      map.on('click', 'clusters', async e => {
-        const f = map.queryRenderedFeatures(e.point, { layers: ['clusters'] })[0];
-        const zoom = await (map.getSource('sites') as GeoJSONSource).getClusterExpansionZoom(f.properties!.cluster_id);
-        map.easeTo({ center: (f.geometry as Point).coordinates as [number, number], zoom });
-      });
+     
+  
+
+     
+        map.addLayer({
+  id: 'site-labels', type: 'symbol', source: 'sites', filter: labelFilter,
+  layout: {
+    'text-field': ['get', 'name'], 'text-font': ['Noto Sans Regular'],
+    'text-size': 12, 'text-offset': [0, 1.2], 'text-anchor': 'top',
+    'symbol-sort-key': ['*', -1, ['get', 'rank']],   // higher rank wins label collisions
+  },
+  paint: { 'text-color': '#1e293b', 'text-halo-color': '#fff', 'text-halo-width': 1.5 },
+});
+
 
       map.on('click', 'site-points', e => {
         const f = e.features![0];
@@ -93,6 +246,8 @@ const demSource = {
       (map.getSource('sites') as GeoJSONSource).setData(dataRef.current); // data may have arrived mid-load
     });
 
+
+    
     return () => { readyRef.current = false; map.remove(); mapRef.current = null; };
   }, []);
 
@@ -100,7 +255,16 @@ const demSource = {
   useEffect(() => {
     if (!readyRef.current) return;
     (mapRef.current?.getSource('sites') as GeoJSONSource | undefined)?.setData(data ?? EMPTY);
-  }, [data]);
 
+    if (data?.features?.length) {
+      console.table(
+        data.features.map(feature => ({
+          name: feature.properties?.name,
+          rank: feature.properties?.rank,
+          category: feature.properties?.category,
+        }))
+      );
+    }
+  }, [data]);
   return <div ref={containerRef} className="h-full w-full" />;
 }
