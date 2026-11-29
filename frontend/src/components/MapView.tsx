@@ -17,17 +17,17 @@ const colorExpr = [
 ] as unknown as ExpressionSpecification;
 
 const TIERS: [number, number][] = [
-  [0, 40],
-  [5, 25],
-  [8, 15],
-  [10, 5],
+  [0, 80],
+  [6, 60],
+  [8, 40],
+  [10, 20],
   [12, 0]
 ];
 
-const rankFilter = (): maplibregl.FilterSpecification => ['step', ['zoom'],
+const rankFilter = (): ExpressionSpecification => ['step', ['zoom'],
   ['>=', ['get', 'rank'], TIERS[0][1]],
   ...TIERS.slice(1).flatMap(([z, r]) => [z, ['>=', ['get', 'rank'], r]]),
-] as unknown as maplibregl.FilterSpecification;
+] as unknown as ExpressionSpecification;
 
 
 const labelFilter: maplibregl.FilterSpecification = [
@@ -173,15 +173,6 @@ const countryFeature =
   });
 
   //kraj dijela za masku
-  map.addLayer({
-    id: 'country-border-line',
-    type: 'line',
-    source: 'country-boundary',
-    paint: {
-      'line-color': '#38bdf8',
-      'line-width': 2,
-    },
-  });
 
   
 
@@ -198,7 +189,7 @@ const countryFeature =
 
      map.addLayer({
   id: 'site-points', type: 'circle', source: 'sites',
-  filter: ['has','name'],
+  filter: ['all',['has','name'],rankFilter()] as unknown as maplibregl.FilterSpecification,
   paint: {
     'circle-color': colorExpr,
   'circle-radius': [
@@ -256,15 +247,18 @@ const countryFeature =
     if (!readyRef.current) return;
     (mapRef.current?.getSource('sites') as GeoJSONSource | undefined)?.setData(data ?? EMPTY);
 
-    if (data?.features?.length) {
-      console.table(
-        data.features.map(feature => ({
-          name: feature.properties?.name,
-          rank: feature.properties?.rank,
-          category: feature.properties?.category,
-        }))
-      );
-    }
+  if (data?.features?.length) {
+  const ranked = data.features
+    .map(f => ({
+      name: f.properties?.name,
+      rank: Number(f.properties?.rank ?? 0),
+      category: f.properties?.category,
+    }))
+    .sort((a, b) => b.rank - a.rank);
+
+  console.log('Ukupno:', ranked.length, '| rank >= 40:', ranked.filter(x => x.rank >= 40).length);
+  console.table(ranked.filter(x => x.rank >= 40));
+}
   }, [data]);
   return <div ref={containerRef} className="h-full w-full" />;
 }

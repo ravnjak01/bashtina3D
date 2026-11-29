@@ -21,6 +21,6 @@ public static class RankCalculator
             SiteCategory.Other => -10,
             _ => 0
         };
-        return score;
+        return Math.Max(0, score);
     }
 }
