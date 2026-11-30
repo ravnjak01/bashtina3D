@@ -43,26 +43,14 @@ const labelFilter: maplibregl.FilterSpecification = [
 
 
 // Osigurava da prsten bude u smjeru kazaljke na satu (clockwise) za GeoJSON rupu
-function ensureClockwise(ring: Position[]): Position[] {
-  let area = 0;
-  for (let i = 0, len = ring.length; i < len; i++) {
-    const [x1, y1] = ring[i];
-    const [x2, y2] = ring[(i + 1) % len];
-    area += (x2 - x1) * (y2 + y1);
-  }
-  return area > 0 ? [...ring].reverse() : ring;
-}
+const signedArea = (ring: Position[]) =>
+  ring.reduce((s, [x1, y1], i) => {
+    const [x2, y2] = ring[(i + 1) % ring.length];
+    return s + (x2 - x1) * (y2 + y1);
+  }, 0); // > 0 = clockwise
 
-// Osigurava counter-clockwise za vanjski okvir svijeta
-function ensureCounterClockwise(ring: Position[]): Position[] {
-  let area = 0;
-  for (let i = 0, len = ring.length; i < len; i++) {
-    const [x1, y1] = ring[i];
-    const [x2, y2] = ring[(i + 1) % len];
-    area += (x2 - x1) * (y2 + y1);
-  }
-  return area < 0 ? [...ring].reverse() : ring;
-}
+const ensureClockwise = (r: Position[]) => (signedArea(r) > 0 ? r : [...r].reverse());
+const ensureCounterClockwise = (r: Position[]) => (signedArea(r) < 0 ? r : [...r].reverse());
 
 
 //funkcija koja stvara GeoJSON za masku zemlje, gdje je vanjski prsten svijeta i unutarnji prstenovi su rupe (granice zemlje)
@@ -169,8 +157,12 @@ const countryFeature =
 
   map.addSource('country-boundary', {
     type: 'geojson',
-    data: maskData,  // koristi isti maskirani GeoJSON za granicu
+    data: countryFeature as Feature,  // koristi isti maskirani GeoJSON za granicu
   });
+  map.addLayer({
+  id: 'country-boundary-line', type: 'line', source: 'country-boundary',
+  paint: { 'line-color': '#475569', 'line-width': 1.5 },
+});
 
   //kraj dijela za masku
 
