@@ -6,7 +6,7 @@ const BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:5055';
 
 async function get<T>(path: string, signal?: AbortSignal): Promise<T> {
   const res = await fetch(`${BASE}${path}`, { signal });
-  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.json();
 }
 

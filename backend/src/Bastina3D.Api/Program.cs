@@ -24,6 +24,8 @@ builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 
+
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -31,12 +33,27 @@ if (app.Environment.IsDevelopment())
     await app.Services.InitializeDatabaseAsync();
 }
 
+
+app.Use(async (ctx, next) =>
+{
+    try { await next(); }
+    catch (OperationCanceledException) when (ctx.RequestAborted.IsCancellationRequested)
+    {
+        app.Logger.LogInformation("Klijent prekinuo {Method} {Path}", ctx.Request.Method, ctx.Request.Path);
+        if (!ctx.Response.HasStarted)
+            ctx.Response.StatusCode = 499; // klijent je odustao, nije greška servera
+    }
+
+
+
+});
 app.UseCors("frontend");
 
 var contentTypes = new FileExtensionContentTypeProvider();
 contentTypes.Mappings[".glb"] = "model/gltf-binary";
 contentTypes.Mappings[".gltf"] = "model/gltf+json";
 app.UseStaticFiles(new StaticFileOptions { ContentTypeProvider = contentTypes });
+
 
 app.MapControllers();
 app.Run();
