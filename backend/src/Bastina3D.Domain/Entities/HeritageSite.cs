@@ -31,5 +31,54 @@ namespace Bastina3D.Domain.Entities
         public DateTime UpdatedAtUtc { get; set; } = DateTime.UtcNow;
 
         public int Rank { get; set; }
+
+
+        public void AbsorbFrom(HeritageSite duplicate)
+        {
+            ArgumentNullException.ThrowIfNull(duplicate);
+            if (duplicate.Id == Id)
+                return;
+
+            NameLocal ??= duplicate.NameLocal;
+            Description ??= duplicate.Description;
+            Period ??= duplicate.Period;
+            YearBuilt ??= duplicate.YearBuilt;
+            Municipality ??= duplicate.Municipality;
+            ElevationM ??= duplicate.ElevationM;
+            WikidataId ??= duplicate.WikidataId;
+            HeroImageUrl ??= duplicate.HeroImageUrl;
+
+            if (OsmId is null && duplicate.OsmId is not null)
+            {
+                OsmType = duplicate.OsmType;
+                OsmId = duplicate.OsmId;
+            }
+
+            IsNationalMonument = IsNationalMonument || duplicate.IsNationalMonument;
+
+            if (Category == SiteCategory.Other && duplicate.Category != SiteCategory.Other)
+                Category = duplicate.Category;
+
+            if (Model is null && duplicate.Model is not null)
+            {
+                Model = duplicate.Model;
+                duplicate.Model = null;
+            }
+
+            var existingUrls = Media
+                .Select(m => m.Url)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+            foreach (var item in duplicate.Media.ToList())
+            {
+                if (existingUrls.Add(item.Url))
+                {
+                    item.SiteId = Id;
+                    Media.Add(item);
+                }
+            }
+
+            UpdatedAtUtc = DateTime.UtcNow;
+        }
     }
 }

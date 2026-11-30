@@ -23,4 +23,6 @@ public static class RankCalculator
         };
         return Math.Max(0, score);
     }
+
+    //sljedece ocisiti podatke,standardizovati i onda racunati rank
 }

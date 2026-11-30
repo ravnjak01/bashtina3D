@@ -1,6 +1,7 @@
 ﻿using Bastina3D.Application.Abstractions;
 using Bastina3D.Application.Import;
 using Bastina3D.Application.Interfaces;
+using Bastina3D.Application.Standardization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Cryptography;
@@ -11,8 +12,10 @@ namespace Bastina3D.Api.Controllers;
 
 [ApiController]
 [Route("api/admin")]
-public class AdminController(IHeritageImporter importer, IConfiguration config,IWikidataEnricher enricher) : ControllerBase
+public class AdminController(IHeritageImporter importer, IConfiguration config,IWikidataEnricher enricher, SiteStandardizer standardizer, SiteDeduplicator deduplicator) : ControllerBase
 {
+    private const string ApiKeyHeaderName = "X-Api-Key";
+
     [HttpPost("import/osm")]
     public async Task<IActionResult> ImportOsm([FromHeader(Name = "X-Api-Key")] string? key, CancellationToken ct)
     {
@@ -54,5 +57,35 @@ public class AdminController(IHeritageImporter importer, IConfiguration config,I
         foreach (var s in sites) s.Rank = RankCalculator.Compute(s);
         await db.SaveChangesAsync(ct);
         return Ok(new { updated = sites.Count });
+    }
+
+    [HttpPost("standardize")]
+    public async Task<IActionResult> Standardize(
+           [FromQuery] bool apply = false,
+           CancellationToken ct = default)
+    {
+        Request.Headers.TryGetValue(ApiKeyHeaderName, out var headerValues);
+        var key = headerValues.FirstOrDefault();
+
+        //
+        //if (!Authorized(key))
+          //  return Unauthorized(new { message = "Invalid or missing API key." });
+
+        var result = await standardizer.RunAsync(apply, ct);
+        return Ok(result);
+    }
+
+    [HttpPost("deduplicate")]
+    public async Task<ActionResult<DeduplicateReport>> Deduplicate(
+        [FromQuery] bool apply = false,
+        [FromQuery] bool includeProximity = false,
+        CancellationToken ct = default)
+    {
+        Request.Headers.TryGetValue(ApiKeyHeaderName, out var headerValues);
+       // if (!Authorized(headerValues.FirstOrDefault()))
+         //   return Unauthorized(new { message = "Invalid or missing API key." });
+
+        var report = await deduplicator.DeduplicateAsync(apply, includeProximity, ct);
+        return Ok(report);
     }
 }

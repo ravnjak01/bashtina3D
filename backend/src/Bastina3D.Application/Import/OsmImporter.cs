@@ -7,6 +7,7 @@ using Bastina3D.Domain.Enums;
 using Bastina3D.Domain;
 using Microsoft.EntityFrameworkCore;
 using Bastina3D.Common.Domain;
+using Bastina3D.Application.Standardization;
 
 namespace Bastina3D.Application.Import;
 
@@ -25,20 +26,11 @@ public partial class OsmImporter(IAppDbContext db, IOverpassClient overpass) : I
         var elements = await overpass.FetchHeritageElementsAsync(ct);
 
         var existing = await db.Sites.ToListAsync(ct);
-        var byOsm = new Dictionary<(string Type, long Id), HeritageSite>();
-        var byWikidata = new Dictionary<string, HeritageSite>(StringComparer.OrdinalIgnoreCase);
+        var index = new SiteIndex(existing);
+        var municipalities = new MunicipalityCatalog(existing.Select(s => s.Municipality));
         var slugs = new HashSet<string>(
             existing.Where(s => !string.IsNullOrWhiteSpace(s.Slug)).Select(s => s.Slug),
             StringComparer.OrdinalIgnoreCase);
-
-        foreach (var s in existing)
-        {
-            if (!string.IsNullOrWhiteSpace(s.OsmType) && s.OsmId is not null)
-                byOsm.TryAdd((s.OsmType, s.OsmId.Value), s);
-
-            if (!string.IsNullOrWhiteSpace(s.WikidataId))
-                byWikidata.TryAdd(s.WikidataId, s);
-        }
 
         int created = 0, updated = 0, skipped = 0;
 
@@ -46,8 +38,9 @@ public partial class OsmImporter(IAppDbContext db, IOverpassClient overpass) : I
         {
             ct.ThrowIfCancellationRequested();
 
-            var name = OsmTagMapper.GetName(el.Tags)?.Trim();
-            if (string.IsNullOrWhiteSpace(name))
+            var rawName = OsmTagMapper.GetName(el.Tags);
+            var name = Truncate(NameNormalizer.Clean(rawName), MaxNameLength);
+            if (name is null)
             {
                 skipped++;
                 continue;
@@ -64,13 +57,14 @@ public partial class OsmImporter(IAppDbContext db, IOverpassClient overpass) : I
                 ? rawWikidata.Trim().ToUpperInvariant()
                 : null;
 
-            byOsm.TryGetValue((el.Type, el.Id), out var site);
-            if (site is null && wikidata is not null)
-                byWikidata.TryGetValue(wikidata, out site);
+            // Duplicate check: OSM id -> Wikidata -> normalised name within ~250 m.
+            var (site, match) = index.Find(el.Type, el.Id, wikidata, name, el.Lat, el.Lon);
 
             var year = OsmTagMapper.ParseYear(el.Tags);
-            var municipality = Truncate(OsmTagMapper.GetMunicipality(el.Tags)?.Trim(), MaxMunicipalityLength);
-            var mappedCategory = OsmTagMapper.MapCategory(el.Tags);
+            var period = OsmTagMapper.PeriodFromYear(year);
+            var municipality = municipalities.Resolve(OsmTagMapper.GetMunicipality(el.Tags), MaxMunicipalityLength);
+            var category = StandardizeCategory(OsmTagMapper.MapCategory(el.Tags));
+            var nameLocal = BuildLocalName(OsmTagMapper.GetLocalName(el.Tags), rawName, name);
             var location = Geo.CreatePoint(el.Lon, el.Lat); // (lon, lat) - SRID 4326
 
             if (site is null)
@@ -80,12 +74,12 @@ public partial class OsmImporter(IAppDbContext db, IOverpassClient overpass) : I
 
                 site = new HeritageSite
                 {
-                    Name = Truncate(name, MaxNameLength)!,
-                    NameLocal = Truncate(OsmTagMapper.GetLocalName(el.Tags)?.Trim(), MaxNameLength),
+                    Name = name,
+                    NameLocal = nameLocal,
                     Slug = slug,
-                    Category = mappedCategory,
+                    Category = category,
                     YearBuilt = year,
-                    Period = OsmTagMapper.PeriodFromYear(year),
+                    Period = period,
                     Municipality = municipality,
                     Location = location,
                     WikidataId = wikidata,
@@ -97,31 +91,43 @@ public partial class OsmImporter(IAppDbContext db, IOverpassClient overpass) : I
                 site.Rank = RankCalculator.Compute(site);
 
                 db.Sites.Add(site);
-                byOsm[(el.Type, el.Id)] = site;
-                if (wikidata is not null)
-                    byWikidata.TryAdd(wikidata, site);
-
+                index.Add(site);
                 created++;
             }
             else
             {
-                // Nikad ne prepisuj ručno uređene opise/nazive; samo unaprijedi geometriju i popuni prazna polja.
-                site.Location = location;
-                site.OsmType ??= el.Type;
-                site.OsmId ??= el.Id;
-                site.WikidataId ??= wikidata;
+                // Nikad ne prepisuj ručno uređene opise/nazive; samo popuni prazna polja i standardiziraj kategoriju/općinu/period.
+
+                // Geometry follows the OSM object that "owns" this site. A twin element (node+way, or a
+                // name-proximity match) must not drag the point back and forth between runs.
+                var ownsGeometry = site.OsmId is null || (site.OsmType == el.Type && site.OsmId == el.Id);
+                if (ownsGeometry)
+                    site.Location = location;
+
+                if (site.OsmId is null)
+                {
+                    site.OsmType = el.Type;
+                    site.OsmId = el.Id;
+                }
+
+                // Never assign a QID that already belongs to another row (unique index would throw).
+                if (wikidata is not null && site.WikidataId is null && index.FindByWikidata(wikidata) is null)
+                    site.WikidataId = wikidata;
+
+                site.NameLocal ??= nameLocal;
                 site.YearBuilt ??= year;
                 site.Period ??= OsmTagMapper.PeriodFromYear(site.YearBuilt);
-                site.Municipality ??= municipality;
+                site.Municipality = municipalities.Resolve(site.Municipality, MaxMunicipalityLength) ?? municipality;
+
+                if (!Enum.IsDefined(site.Category))
+                    site.Category = SiteCategory.Other;
+                if (site.Category == SiteCategory.Other && category != SiteCategory.Other)
+                    site.Category = category;
+
                 site.Rank = RankCalculator.Compute(site);
-
-                if (site.Category == SiteCategory.Other && mappedCategory != SiteCategory.Other)
-                    site.Category = mappedCategory;
-
-                if (wikidata is not null)
-                    byWikidata.TryAdd(wikidata, site);
-
                 site.UpdatedAtUtc = DateTime.UtcNow;
+
+                index.Add(site); // pick up newly-filled ids so later elements in this batch match too
                 updated++;
             }
         }
@@ -130,14 +136,26 @@ public partial class OsmImporter(IAppDbContext db, IOverpassClient overpass) : I
         return new ImportResult(elements.Count, created, updated, skipped);
     }
 
+    private static SiteCategory StandardizeCategory(SiteCategory c) =>
+        Enum.IsDefined(c) ? c : SiteCategory.Other;
+
+    /// <summary>Original-script name (e.g. Cyrillic), only when it adds information beyond the Latin display name.</summary>
+    private static string? BuildLocalName(string? localRaw, string? rawName, string name)
+    {
+        var local = NameNormalizer.CleanKeepScript(localRaw);
+        if (local is null && NameNormalizer.HasCyrillic(rawName))
+            local = NameNormalizer.CleanKeepScript(rawName);
+
+        return local is null || string.Equals(local, name, StringComparison.Ordinal)
+            ? null
+            : Truncate(local, MaxNameLength);
+    }
+
     private static bool IsValidWgs84(double lat, double lon) =>
         !double.IsNaN(lat) && !double.IsInfinity(lat) &&
         !double.IsNaN(lon) && !double.IsInfinity(lon) &&
         lat is >= -90.0 and <= 90.0 &&
         lon is >= -180.0 and <= 180.0;
 
-    private static string? Truncate(string? value, int maxLength) =>
-        string.IsNullOrEmpty(value) || value.Length <= maxLength
-            ? value
-            : value[..maxLength];
+    private static string? Truncate(string? value, int maxLength) => NameNormalizer.Limit(value, maxLength);
 }

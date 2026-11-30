@@ -28,8 +28,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 
             e.HasIndex(x => x.Slug).IsUnique();
             e.HasIndex(x => x.Category);
-            e.HasIndex(x => x.WikidataId);
-            e.HasIndex(x => new { x.OsmType, x.OsmId });
+            e.HasIndex(x => x.WikidataId).IsUnique();
+            e.HasIndex(x => new { x.OsmType, x.OsmId }).IsUnique();
 
             e.HasOne(x => x.Model)
                 .WithOne()
