@@ -5,9 +5,12 @@ using System.ComponentModel.DataAnnotations;
 namespace Bastina3D.Application.DTOs;
 
 public record SiteListItemDto(Guid Id, string Name, string Slug, SiteCategory Category,
-    string? Municipality, double Longitude, double Latitude);
+    string? Municipality, double Longitude, double Latitude, string? HeroImageUrl,
+int Rank);
 
-public record ModelDto(string Url, double Scale, double HeadingDeg, double AltitudeOffsetM, long? FileSizeBytes);
+public record ModelDto(string Url, double Scale, double HeadingDeg, double AltitudeOffsetM, long? FileSizeBytes, string? Format,
+string? Attribution,
+string? License);
 public record MediaDto(string Url, string? Caption, string? Attribution, string? License);
 
 public record SiteDetailDto(Guid Id, string Name, string? NameLocal, string Slug, string? Description,
@@ -21,6 +24,7 @@ public record CreateSiteRequest(
     string? Description,
     SiteCategory Category,
     string? Period,
+    [Range(-10000, 2100)] double Longitude,
     int? YearBuilt,
     string? Municipality,
     bool IsNationalMonument,
