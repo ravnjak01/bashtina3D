@@ -104,9 +104,13 @@ namespace Bastina3D.Infrastructure.Migrations
                     b.HasIndex("Slug")
                         .IsUnique();
 
-                    b.HasIndex("WikidataId");
+                    b.HasIndex("WikidataId")
+                        .IsUnique()
+                        .HasFilter("[WikidataId] IS NOT NULL");
 
-                    b.HasIndex("OsmType", "OsmId");
+                    b.HasIndex("OsmType", "OsmId")
+                        .IsUnique()
+                        .HasFilter("[OsmType] IS NOT NULL AND [OsmId] IS NOT NULL");
 
                     b.ToTable("Sites");
                 });
@@ -129,6 +133,9 @@ namespace Bastina3D.Infrastructure.Migrations
                     b.Property<Guid>("SiteId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
                     b.Property<string>("Url")
                         .IsRequired()
                         .HasMaxLength(1000)
@@ -150,11 +157,20 @@ namespace Bastina3D.Infrastructure.Migrations
                     b.Property<double>("AltitudeOffsetM")
                         .HasColumnType("float");
 
+                    b.Property<string>("Attribution")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<long?>("FileSizeBytes")
                         .HasColumnType("bigint");
 
+                    b.Property<string>("Format")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<double>("HeadingDeg")
                         .HasColumnType("float");
+
+                    b.Property<string>("License")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<double>("Scale")
                         .HasColumnType("float");

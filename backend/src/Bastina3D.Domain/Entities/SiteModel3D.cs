@@ -13,5 +13,8 @@ namespace Bastina3D.Domain.Entities
         public double HeadingDeg { get; set; }
         public double AltitudeOffsetM { get; set; }
         public long? FileSizeBytes { get; set; }          // lets the frontend decide on lazy-loading
+        public string? Format { get; set; }
+        public string? License { get; set; }
+        public string? Attribution { get; set; }
     }
 }

@@ -61,7 +61,7 @@ public class SiteService(IAppDbContext db) : ISiteService
         return await Filter(db.Sites.AsNoTracking(), q)
             .OrderBy(s => s.Name)
             .Skip((page - 1) * size).Take(size)
-            .Select(s => new SiteListItemDto(s.Id, s.Name, s.Slug, s.Category, s.Municipality, s.Location.X, s.Location.Y))
+            .Select(s => new SiteListItemDto(s.Id, s.Name, s.Slug, s.Category, s.Municipality, s.Location.X, s.Location.Y,s.HeroImageUrl,s.Rank))
             .ToListAsync(ct);
     }
 
@@ -130,8 +130,12 @@ public class SiteService(IAppDbContext db) : ISiteService
         query.Select(s => new SiteDetailDto(
             s.Id, s.Name, s.NameLocal, s.Slug, s.Description, s.Category, s.Period, s.YearBuilt, s.Municipality,
             s.IsNationalMonument, s.Location.X, s.Location.Y, s.ElevationM, s.WikidataId, s.HeroImageUrl,
-            s.Model == null ? null : new ModelDto(s.Model.Url, s.Model.Scale, s.Model.HeadingDeg, s.Model.AltitudeOffsetM, s.Model.FileSizeBytes),
-            s.Media.Select(m => new MediaDto(m.Url, m.Caption, m.Attribution, m.License)).ToList()));
+            s.Model == null ? null : new ModelDto(s.Model.Url, s.Model.Scale, s.Model.HeadingDeg, s.Model.AltitudeOffsetM, s.Model.FileSizeBytes, s.Model.Format,
+        s.Model.Attribution,
+        s.Model.License),
+            s.Media
+            .OrderBy(m => m.SortOrder)
+            .Select(m => new MediaDto(m.Url, m.Caption, m.Attribution, m.License, m.SortOrder)).ToList()));
 
     private async Task<string> UniqueSlugAsync(string name, CancellationToken ct)
     {

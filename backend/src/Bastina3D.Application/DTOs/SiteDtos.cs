@@ -11,8 +11,8 @@ int Rank);
 public record ModelDto(string Url, double Scale, double HeadingDeg, double AltitudeOffsetM, long? FileSizeBytes, string? Format,
 string? Attribution,
 string? License);
-public record MediaDto(string Url, string? Caption, string? Attribution, string? License);
-
+public record MediaDto(string Url, string? Caption, string? Attribution, string? License, int SortOrder);
+    
 public record SiteDetailDto(Guid Id, string Name, string? NameLocal, string Slug, string? Description,
     SiteCategory Category, string? Period, int? YearBuilt, string? Municipality, bool IsNationalMonument,
     double Longitude, double Latitude, double? ElevationM, string? WikidataId, string? HeroImageUrl,
@@ -24,7 +24,7 @@ public record CreateSiteRequest(
     string? Description,
     SiteCategory Category,
     string? Period,
-    [Range(-10000, 2100)] double Longitude,
+    [Range(-10000, 2100)]
     int? YearBuilt,
     string? Municipality,
     bool IsNationalMonument,
