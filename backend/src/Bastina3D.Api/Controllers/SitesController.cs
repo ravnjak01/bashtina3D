@@ -12,12 +12,12 @@ public class SitesController(ISiteService sites) : ControllerBase
 {
     /// GeoJSON FeatureCollection, feed directly into a MapLibre `geojson` source.
     [HttpGet("geojson")]
-    public async Task<ActionResult<FeatureCollection>> GeoJson([FromQuery] SiteQuery q, CancellationToken ct) =>
-        Ok(await sites.GetFeatureCollectionAsync(q, ct));
+    public async Task<ActionResult<FeatureCollection>> GeoJson([FromQuery] SiteQuery query, CancellationToken ct) =>
+        Ok(await sites.GetFeatureCollectionAsync(query, ct));
 
     [HttpGet]
-    public async Task<ActionResult<IReadOnlyList<SiteListItemDto>>> List([FromQuery] SiteQuery q, CancellationToken ct) =>
-        Ok(await sites.ListAsync(q, ct));
+    public async Task<ActionResult<IReadOnlyList<SiteListItemDto>>> List([FromQuery] SiteQuery query, CancellationToken ct) =>
+        Ok(await sites.ListAsync(query, ct));
 
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<SiteDetailDto>> GetById(Guid id, CancellationToken ct) =>

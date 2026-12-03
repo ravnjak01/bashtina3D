@@ -8,6 +8,7 @@ using Bastina3D.Domain.Entities;
 using Microsoft.EntityFrameworkCore;    // AsNoTracking, ToListAsync, FirstOrDefaultAsync, AnyAsync
 using NetTopologySuite.Features;
 using System.Globalization;
+using Microsoft.EntityFrameworkCore.SqlServer;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -100,9 +101,12 @@ public class SiteService(IAppDbContext db) : ISiteService
 
         if (!string.IsNullOrWhiteSpace(q.Q))
         {
-            var term = q.Q.Trim().ToLower();
-            query = query.Where(s => s.Name.ToLower().Contains(term) ||
-                                     (s.NameLocal != null && s.NameLocal.ToLower().Contains(term)));
+            var term = q.Q.Trim();
+
+            query = query.Where(s =>
+                EF.Functions.Like(s.Name, $"%{term}%") ||
+                (s.NameLocal != null &&
+                 EF.Functions.Like(s.NameLocal, $"%{term}%")));
         }
 
         if (TryParseBbox(q.Bbox, out var minLon, out var minLat, out var maxLon, out var maxLat))
