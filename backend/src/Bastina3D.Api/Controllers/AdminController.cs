@@ -88,4 +88,20 @@ public class AdminController(IHeritageImporter importer, IConfiguration config,I
         var report = await deduplicator.DeduplicateAsync(apply, includeProximity, ct);
         return Ok(report);
     }
+
+
+    [HttpPost("import/wikimedia-images")]
+    public async Task<ActionResult<ImageImportResult>> ImportWikimediaImages(
+    [FromServices] WikimediaImageImporter imageImporter,
+    [FromQuery] bool onlyMissing = false,
+    [FromQuery] int? limit = 50,
+    CancellationToken ct = default)
+    {
+        Request.Headers.TryGetValue(ApiKeyHeaderName, out var headerValues);
+        if (!Authorized(headerValues.FirstOrDefault()))
+            return Unauthorized(new { message = "Invalid or missing API key." });
+
+        var result = await imageImporter.ImportImagesAsync(onlyMissing, limit, ct);
+        return Ok(result);
+    }
 }

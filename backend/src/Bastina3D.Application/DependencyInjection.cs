@@ -18,6 +18,7 @@ namespace Bastina3D.Application
             services.AddScoped<IWikidataEnricher, WikidataEnricher>();
             services.AddScoped<SiteStandardizer>();
             services.AddScoped<SiteDeduplicator>();
+            services.AddHttpClient<WikimediaImageImporter>();
 
 
             return services;
