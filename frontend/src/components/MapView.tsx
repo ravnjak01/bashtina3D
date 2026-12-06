@@ -168,34 +168,49 @@ const countryFeature =
 
   
 
-      // --- terrain (AWS open Terrarium tiles, no key) ---
+      // --- terrain (AWS open Terrarium tiles, no key)---
+      /*
       map.addSource('dem', demSource);
       map.addSource('dem-hillshade', demSource);
       const firstSymbol = map.getStyle().layers.find(l => l.type === 'symbol')?.id;  // keep labels on top
       map.addLayer({ id: 'hillshade', type: 'hillshade', source: 'dem-hillshade',
         paint: { 'hillshade-exaggeration': 0.45 } }, firstSymbol);
       map.setTerrain({ source: 'dem', exaggeration: 1.3 });
-
+*/
+    
       // --- sites, clustered ---
      map.addSource('sites', { type: 'geojson', data: dataRef.current }); 
 
      map.addLayer({
   id: 'site-points', type: 'circle', source: 'sites',
   filter: ['all',['has','name'],rankFilter()] as unknown as maplibregl.FilterSpecification,
-  paint: {
-    'circle-color': colorExpr,
+paint: {
+  'circle-color': colorExpr,
   'circle-radius': [
-  'interpolate',
-  ['linear'],
-  ['get', 'rank'],
-  0, 5,
-  40, 7,
-  70, 10,
-  100, 13,
-  150, 16
-],
-    'circle-stroke-width': 2, 'circle-stroke-color': '#fff',
-  },
+    'interpolate',
+    ['linear'],
+    ['get', 'rank'],
+    0, 5,
+    40, 7,
+    70, 10,
+    100, 13,
+    150, 16
+  ],
+  // Zlatni obrub ako ima 3D model, bijeli inače
+  'circle-stroke-color': [
+    'case',
+    ['to-boolean', ['get', 'hasModel']],
+    '#eab308', // zlatna (možeš i '#d97706' ili '#f59e0b')
+    '#ffffff'
+  ],
+  // Malo deblji obrub za mjesta sa 3D modelom da se lakše uoče
+  'circle-stroke-width': [
+    'case',
+    ['to-boolean', ['get', 'hasModel']],
+    3.5,
+    2
+  ],
+},
 });
 
      
