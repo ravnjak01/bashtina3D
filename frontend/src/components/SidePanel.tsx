@@ -1,12 +1,15 @@
 // src/components/SidePanel.tsx
 import { useEffect, useState } from 'react';
-import { fetchSite } from '../api';
+import { fetchSite, resolveUrl } from '../api';
 import { CATEGORY_COLORS } from '../categories';
 import type { SiteDetail } from '../types';
+import {lazy, Suspense} from "react";
+
 
 export default function SidePanel({ slug, onClose }: { slug: string; onClose: () => void }) {
   const [site, setSite] = useState<SiteDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const ModelViewer = lazy(() => import ('./ModelViewer'));
 
   useEffect(() => {
     const ctrl = new AbortController();
@@ -105,10 +108,10 @@ export default function SidePanel({ slug, onClose }: { slug: string; onClose: ()
             )}
 
             {site.model && (
-              <p className="rounded bg-amber-50 p-2 text-sm">
-                3D model available (coming in a later step)
-              </p>
-            )}
+            <Suspense fallback={<div className="h-64 animate-pulse rounded-lg bg-slate-100" />}>
+              <ModelViewer key={site.id} url={resolveUrl(site.model.url)} />
+            </Suspense>
+          )}
 
             {gallery.length > 0 && (
               <section className="space-y-2 pt-2 border-t border-slate-200">
