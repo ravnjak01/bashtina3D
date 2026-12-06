@@ -2,7 +2,15 @@
 import type { FeatureCollection } from 'geojson';
 import type { SiteCategory, SiteDetail } from './types';
 
-const BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:5055';
+const BASE = (import.meta.env.VITE_API_URL ?? 'http://192.168.100.9:5055').replace(/\/+$/, '');
+
+export const resolveUrl = (u: string): string => {
+  if (!u) return '';
+  if (/^https?:\/\//i.test(u)) return u;
+  const cleanPath = u.replace(/^\/+/, '');
+  return `${BASE}/${cleanPath}`;
+};
+
 
 async function get<T>(path: string, signal?: AbortSignal): Promise<T> {
   const res = await fetch(`${BASE}${path}`, { signal });
