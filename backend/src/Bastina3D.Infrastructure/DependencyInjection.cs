@@ -45,11 +45,13 @@ public static class DependencyInjection
         return services;
     }
 
-    public static async Task InitializeDatabaseAsync(this IServiceProvider sp)
+    public static async Task InitializeDatabaseAsync(this IServiceProvider sp,string? webRootPath=null)
     {
         using var scope = sp.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
         await db.Database.MigrateAsync();
         await DbSeeder.SeedAsync(db);
+        await DbSeeder.SeedStariMostModelAsync(db, webRootPath);
     }
 }

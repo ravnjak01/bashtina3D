@@ -45,6 +45,11 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 
         modelBuilder.Entity<SiteModel3D>(e =>
         {
+            e.HasKey(m => m.Id);
+            e.HasOne<HeritageSite>()
+        .WithOne(s => s.Model)
+        .HasForeignKey<SiteModel3D>(m => m.SiteId)
+        .OnDelete(DeleteBehavior.Cascade);
             e.Property(x => x.Url).HasMaxLength(1000).IsRequired();
         });
 
