@@ -4,12 +4,12 @@ import { fetchSite, resolveUrl } from '../api';
 import { CATEGORY_COLORS } from '../categories';
 import type { SiteDetail } from '../types';
 import {lazy, Suspense} from "react";
+  const ModelViewer = lazy(() => import ('./ModelViewer'));
 
 
 export default function SidePanel({ slug, onClose }: { slug: string; onClose: () => void }) {
   const [site, setSite] = useState<SiteDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const ModelViewer = lazy(() => import ('./ModelViewer'));
 
   useEffect(() => {
     const ctrl = new AbortController();
