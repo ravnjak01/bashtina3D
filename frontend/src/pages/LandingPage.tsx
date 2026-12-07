@@ -7,6 +7,14 @@ import { Link } from 'react-router-dom';
 const MAP_URL = "/karta"; // promijeniti u rutu karte (ili koristiti <Link> iz react-routera)
 
 const display = "font-['Fraunces',Georgia,serif]";
+const images = import.meta.glob('../assets/images/*.{jpg,jpeg,png,webp}', {
+  eager: true,
+  import: 'default',
+}) as Record<string, string>;
+
+function assetImg(filename: string) {
+  return images[`../assets/images/${filename}`] ?? '';
+}
 
 const categories = [
   { name: "Utvrde i tvrđave", text: "Srednjovjekovni burgovi, osmanske kule i austrougarske fortifikacije." },
@@ -22,31 +30,36 @@ const featured = [
     name: "Stari most, Mostar",
     meta: "Osmansko doba, 1566. (obnovljen 2004.)",
     text: "Jedan luk preko Neretve postao je simbol grada i upisan je na UNESCO-ovu listu svjetske baštine.",
-    img: "/images/stari-most.jpg",
+    img: assetImg("stari-most.jpg"),
+        slug: "stari-most",
   },
   {
     name: "Most Mehmed-paše Sokolovića, Višegrad",
     meta: "Osmansko doba, 1577.",
     text: "Jedanaest lukova preko Drine, djelo arhitekte Mimara Sinana i dio svjetske baštine UNESCO-a.",
-    img: "/images/visegrad.jpg",
+    img: assetImg("visegrad.jpg"),
+    slug: "visegrad",
   },
   {
     name: "Jajce",
     meta: "Srednji vijek",
     text: "Grad s tvrđavom, katakombama i vodopadom u centru, posljednje sjedište bosanskih kraljeva.",
-    img: "/images/jajce.jpg",
+    img: assetImg("jajce.jpg")    ,
+    slug: "jajce",
   },
   {
     name: "Počitelj",
     meta: "15. stoljeće",
     text: "Utvrđeni grad terasasto spušten prema Neretvi, s kulom, džamijom i kamenim kućama.",
-    img: "/images/pocitelj.jpg",
+    img: assetImg("pocitelj.jpg"),
+    slug: "pocitelj",
   },
   {
     name: "Nekropola Radimlja, Stolac",
     meta: "Srednjovjekovni stećci",
     text: "Poznata po bogato ukrašenim stećcima, upisana na UNESCO-ovu listu zajedno s drugim nekropolama.",
-    img: "/images/radimlja.jpg",
+    img: assetImg("radimlja.jpg"),
+    slug: "radimlja",
   },
 ];
 
@@ -93,17 +106,13 @@ export default function LandingPage() {
             baština Bosne i Hercegovine svjedoči o bogatoj prošlosti i susretu različitih civilizacija. Baština3D omogućava
             da ovo naslijeđe istražite kroz interaktivnu kartu, detaljne informacije i trodimenzionalne prikaze.
           </p>
-          <a
-            href={MAP_URL}
-            className="mt-9 inline-block rounded-sm bg-[#e9e4d8] px-7 py-3.5 text-base font-semibold text-[#1d2629] transition hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
-          >
+          
            <Link
   to="/karta"
   className="mt-9 inline-block rounded-sm bg-[#e9e4d8] px-7 py-3.5 font-semibold text-[#1d2629]"
 >
   Istraži kartu
 </Link>
-          </a>
         </div>
       </header>
 
@@ -155,9 +164,12 @@ export default function LandingPage() {
                   <p className="text-sm font-medium text-[#2f6f6a]">{s.meta}</p>
                   <h3 className={`${display} mt-2 text-2xl font-semibold sm:text-3xl`}>{s.name}</h3>
                   <p className="mt-4 max-w-md text-lg leading-relaxed text-[#3a464a]">{s.text}</p>
-                  <a href={MAP_URL} className="mt-5 inline-block font-semibold text-[#2f6f6a] underline underline-offset-4 hover:text-[#1d2629]">
-                    Prikaži na karti
-                  </a>
+                 <Link
+  to={`/karta?site=${encodeURIComponent(s.slug)}`}
+  className="mt-5 inline-block font-semibold text-[#2f6f6a] underline underline-offset-4"
+>
+  Prikaži na karti
+</Link>
                 </div>
               </article>
             ))}

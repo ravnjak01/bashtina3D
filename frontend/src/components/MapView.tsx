@@ -1,5 +1,5 @@
 // src/components/MapView.tsx
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef ,useState} from 'react';
 import * as maplibregl from 'maplibre-gl';
 import type { ExpressionSpecification, FillLayerSpecification, GeoJSONSource } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
@@ -146,11 +146,14 @@ interface Props {
     focusSlug?: string | null;
 }
 
-export default function MapView({ data, onSelect }: Props) {
+export default function MapView({ data, onSelect,focusSlug }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const readyRef = useRef(false);
+
+  const [mapReady, setMapReady] = useState(false);
   const dataRef = useRef(data);
+
   const onSelectRef = useRef(onSelect);
   dataRef.current = data;
   onSelectRef.current = onSelect;
@@ -166,7 +169,7 @@ export default function MapView({ data, onSelect }: Props) {
       bearing: -8,
       maxPitch: 65,
       minZoom: 7,
-      maxZoom: 11,
+      maxZoom: 18,
       attributionControl: false,
     });
     mapRef.current = map;
@@ -342,6 +345,7 @@ export default function MapView({ data, onSelect }: Props) {
 
       readyRef.current = true;
       (map.getSource('sites') as GeoJSONSource).setData(dataRef.current);
+      setMapReady(true);
     });
 
     return () => {
@@ -352,23 +356,68 @@ export default function MapView({ data, onSelect }: Props) {
   }, []);
 
   // push new data into the source when filters change
-  useEffect(() => {
-    if (!readyRef.current) return;
-    (mapRef.current?.getSource('sites') as GeoJSONSource | undefined)?.setData(data ?? EMPTY);
 
-    if (data?.features?.length) {
-      const ranked = data.features
-        .map((f) => ({
-          name: f.properties?.name,
-          rank: Number(f.properties?.rank ?? 0),
-          category: f.properties?.category,
-        }))
-        .sort((a, b) => b.rank - a.rank);
+useEffect(() => {
+  if (!mapReady || !readyRef.current || !mapRef.current) {
+    return;
+  }
 
-      console.log('Ukupno:', ranked.length, '| rank >= 40:', ranked.filter((x) => x.rank >= 40).length);
-      console.table(ranked.filter((x) => x.rank >= 40));
-    }
-  }, [data]);
+  const map = mapRef.current;
+
+  // Ažuriranje GeoJSON source-a
+  const source = map.getSource('sites') as GeoJSONSource | undefined;
+
+  source?.setData(data);
+
+  if (!data.features.length) return;
+
+  // Rank statistika
+  const ranked = data.features
+    .map((f) => ({
+      name: f.properties?.name,
+      rank: Number(f.properties?.rank ?? 0),
+      category: f.properties?.category,
+    }))
+    .sort((a, b) => b.rank - a.rank);
+
+  console.log(
+    'Ukupno:',
+    ranked.length,
+    '| rank >= 40:',
+    ranked.filter((x) => x.rank >= 40).length
+  );
+
+  console.table(ranked.filter((x) => x.rank >= 40));
+
+  // Automatski zoom na odabrani lokalitet
+  if (!focusSlug) return;
+
+  const feature = data.features.find(
+    (f) => f.properties?.slug === focusSlug
+  );
+
+  if (!feature) {
+    console.warn(`Lokalitet nije pronađen: ${focusSlug}`);
+    return;
+  }
+
+  if (feature.geometry.type !== 'Point') return;
+
+  const [lng, lat] = feature.geometry.coordinates;
+
+  console.log('Zumiranje na:', feature.properties?.name, lng, lat);
+
+  map.flyTo({
+    center: [lng, lat],
+    zoom: 15,
+    pitch: 60,
+    bearing: -8,
+    speed: 1.2,
+    essential: true,
+  });
+
+}, [data, focusSlug, mapReady]);
+
 
   return <div ref={containerRef} className="h-full w-full" />;
 }

@@ -3,8 +3,8 @@
 
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 
-import LandingPage from './components/LandingPage';
-import MapPage from './components/MapPage';
+import LandingPage from './pages/LandingPage';
+import MapPage from './pages/MapPage';
 
 export default function App() {
   return (

@@ -6,9 +6,9 @@ import { useSearchParams } from 'react-router-dom';
 import type { FeatureCollection } from 'geojson';
 
 import { fetchSitesGeoJson } from '../api';
-import FilterBar from './FilterBar';
-import MapView from './MapView';
-import SidePanel from './SidePanel';
+import FilterBar from '../components/FilterBar';
+import MapView from '../components/MapView';
+import SidePanel from '../components/SidePanel';
 import type { SiteCategory } from '../types';
 
 const EMPTY: FeatureCollection = {
