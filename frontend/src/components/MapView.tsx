@@ -143,6 +143,7 @@ export function createCountryMaskGeoJSON(
 interface Props {
   data: FeatureCollection;
   onSelect: (slug: string) => void;
+    focusSlug?: string | null;
 }
 
 export default function MapView({ data, onSelect }: Props) {
