@@ -50,6 +50,12 @@ namespace Bastina3D.Infrastructure.Migrations
                     b.Property<double?>("ElevationM")
                         .HasColumnType("float");
 
+                    b.Property<string>("HeroImageAttribution")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("HeroImageLicense")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("HeroImageUrl")
                         .HasColumnType("nvarchar(max)");
 
@@ -157,6 +163,9 @@ namespace Bastina3D.Infrastructure.Migrations
 
                     b.Property<int>("SortOrder")
                         .HasColumnType("int");
+
+                    b.Property<string>("SourceUrl")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Url")
                         .IsRequired()
