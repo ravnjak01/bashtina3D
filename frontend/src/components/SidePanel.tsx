@@ -59,13 +59,13 @@ export default function SidePanel({ slug, onClose }: { slug: string; onClose: ()
         <>
          {heroUrl && (
   <figure className="space-y-1">
-    <img
-      src={heroUrl}
-      alt={site.name}
-      className="h-48 w-full object-cover"
-      loading="lazy"
-    />
-
+    {site.heroImageUrl ? (
+  <img
+    src={site.heroImageUrl}
+    alt={site.name}
+    className="h-full w-full object-cover"
+  />
+) : null}
     {(site.heroImageAttribution || site.heroImageLicense) && (
       <figcaption className="px-3 text-[11px] leading-relaxed text-slate-500">
         {site.heroImageAttribution && (
@@ -102,7 +102,7 @@ export default function SidePanel({ slug, onClose }: { slug: string; onClose: ()
             <dl className="grid grid-cols-2 gap-2 text-sm">
               {site.municipality && (
                 <>
-                  <dt className="text-slate-500">Municipality</dt>
+                  <dt className="text-slate-500">Općina</dt>
                   <dd>{site.municipality}</dd>
                 </>
               )}
@@ -121,7 +121,7 @@ export default function SidePanel({ slug, onClose }: { slug: string; onClose: ()
               {site.isNationalMonument && (
                 <>
                   <dt className="text-slate-500">Status</dt>
-                  <dd>National monument</dd>
+                  <dd>Nacionalni spomenik</dd>
                 </>
               )}
             </dl>
@@ -171,6 +171,8 @@ export default function SidePanel({ slug, onClose }: { slug: string; onClose: ()
                       />
     {(m.caption || m.attribution || m.license) && (
   <figcaption className="space-y-1 text-[11px] leading-relaxed text-slate-500">
+
+
 
     {m.caption && (
       <p className="font-medium text-slate-700">

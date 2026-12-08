@@ -7,6 +7,10 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
     host: true,
+    proxy: {
+      "/media": { target: "http://localhost:5055", changeOrigin: true },
+      "/api":   { target: "http://localhost:5055", changeOrigin: true },
+    },
   },
 });
 
