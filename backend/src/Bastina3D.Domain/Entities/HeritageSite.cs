@@ -32,6 +32,10 @@ namespace Bastina3D.Domain.Entities
 
         // Media and 3D
         public string? HeroImageUrl { get; set; }
+        public string? HeroImageAttribution { get; set; }
+        public string? HeroImageLicense { get; set; }
+
+
         public SiteModel3D? Model { get; set; }
         public List<SiteMedia> Media { get; set; } = new();
 

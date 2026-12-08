@@ -5,25 +5,29 @@ namespace Bastina3D.Infrastructure.Data;
 
 public static class DbSeeder
 {
-    public static async Task SeedAsync(AppDbContext db, string? webRootPath = null)
+    public static async Task SeedAsync(AppDbContext db, string? webRootPath = null,CancellationToken ct = default)
     {
-        await SeedSitesAsync(db);
+        await SeedSitesAsync(db, ct);
+        await HeritageMediaSeed.SeedAsync(db, ct);
         await SeedStariMostModelAsync(db, webRootPath);
     }
 
-    public static async Task SeedSitesAsync(AppDbContext db)
+    public static async Task SeedSitesAsync(AppDbContext db, CancellationToken ct = default)
     {
         foreach (var site in HeritageSiteSeed.Sites)
         {
-            var exists = await db.Sites.AnyAsync(s => s.Id == site.Id || s.Slug == site.Slug);
+            var exists = await db.Sites.AnyAsync(s => s.Id == site.Id || s.Slug == site.Slug, ct);
             if (!exists)
             {
                 db.Sites.Add(site);
             }
         }
 
-        await db.SaveChangesAsync();
+        await db.SaveChangesAsync(ct);
+
+
     }
+ 
 
     public static async Task SeedStariMostModelAsync(AppDbContext db, string? webRootPath)
     {
