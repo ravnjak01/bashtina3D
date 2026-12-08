@@ -10,11 +10,13 @@ import {lazy, Suspense} from "react";
 export default function SidePanel({ slug, onClose }: { slug: string; onClose: () => void }) {
   const [site, setSite] = useState<SiteDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [descriptionExpanded, setDescriptionExpanded] = useState(false);
 
   useEffect(() => {
     const ctrl = new AbortController();
     setSite(null);
     setError(null);
+    setDescriptionExpanded(false);
     fetchSite(slug, ctrl.signal)
       .then(setSite)
       .catch((e) => {
@@ -23,7 +25,9 @@ export default function SidePanel({ slug, onClose }: { slug: string; onClose: ()
     return () => ctrl.abort();
   }, [slug]);
 
-  const heroUrl = site?.heroImageUrl ?? null;
+  const heroUrl = site?.heroImageUrl
+  ? resolveUrl(site.heroImageUrl)
+  : null;
 
   const gallery = site
     ? (() => {
@@ -53,14 +57,33 @@ export default function SidePanel({ slug, onClose }: { slug: string; onClose: ()
 
       {site && (
         <>
-          {heroUrl && (
-            <img
-              src={heroUrl}
-              alt={site.name}
-              className="h-48 w-full object-cover"
-              loading="lazy"
-            />
-          )}
+         {heroUrl && (
+  <figure className="space-y-1">
+    <img
+      src={heroUrl}
+      alt={site.name}
+      className="h-48 w-full object-cover"
+      loading="lazy"
+    />
+
+    {(site.heroImageAttribution || site.heroImageLicense) && (
+      <figcaption className="px-3 text-[11px] leading-relaxed text-slate-500">
+        {site.heroImageAttribution && (
+          <span>
+            Photo: {site.heroImageAttribution}
+          </span>
+        )}
+
+        {site.heroImageLicense && (
+          <span>
+            {site.heroImageAttribution ? ' · ' : ''}
+            License: {site.heroImageLicense}
+          </span>
+        )}
+      </figcaption>
+    )}
+  </figure>
+)}
 
           <div className="space-y-3 p-4">
             <span
@@ -104,7 +127,25 @@ export default function SidePanel({ slug, onClose }: { slug: string; onClose: ()
             </dl>
 
             {site.description && (
-              <p className="text-sm leading-relaxed text-slate-700">{site.description}</p>
+              <div className="space-y-1">
+                <p
+                  className={`text-sm leading-relaxed text-slate-700 ${
+                    !descriptionExpanded ? 'line-clamp-4' : ''
+                  }`}
+                >
+                  {site.description}
+                </p>
+                {site.description.length > 260 && (
+                  <button
+                    type="button"
+                    onClick={() => setDescriptionExpanded((expanded) => !expanded)}
+                    className="text-sm font-medium text-blue-700 hover:text-blue-900"
+                    aria-expanded={descriptionExpanded}
+                  >
+                    {descriptionExpanded ? 'Show less' : 'Show more'}
+                  </button>
+                )}
+              </div>
             )}
 
             {site.model && (
@@ -123,18 +164,46 @@ export default function SidePanel({ slug, onClose }: { slug: string; onClose: ()
                   {gallery.map((m) => (
                     <figure key={m.url} className="space-y-1">
                       <img
-                        src={m.url}
+                        src={resolveUrl(m.url)}
                         alt={m.caption ?? site.name}
                         className="h-28 w-full rounded object-cover"
                         loading="lazy"
                       />
-                      {(m.caption || m.attribution || m.license) && (
-                        <figcaption className="text-[11px] leading-tight text-slate-500">
-                          {m.caption}
-                          {m.attribution ? ` · ${m.attribution}` : ''}
-                          {m.license ? ` (${m.license})` : ''}
-                        </figcaption>
-                      )}
+    {(m.caption || m.attribution || m.license) && (
+  <figcaption className="space-y-1 text-[11px] leading-relaxed text-slate-500">
+
+    {m.caption && (
+      <p className="font-medium text-slate-700">
+        {m.caption}
+      </p>
+    )}
+
+    {m.attribution && (
+      <p>
+        Photo by:{' '}
+        {m.sourceUrl ? (
+          <a
+            href={m.sourceUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline hover:text-blue-700"
+          >
+            {m.attribution}
+          </a>
+        ) : (
+          m.attribution
+        )}
+      </p>
+    )}
+
+    {m.license && (
+      <p>
+        License: {m.license}
+      </p>
+    )}
+
+  </figcaption>
+)}
                     </figure>
                   ))}
                 </div>
