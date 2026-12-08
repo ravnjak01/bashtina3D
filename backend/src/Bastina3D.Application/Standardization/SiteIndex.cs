@@ -50,7 +50,7 @@ public sealed class SiteIndex
         if (!string.IsNullOrWhiteSpace(s.WikidataId))
             _byWikidata.TryAdd(s.WikidataId, s);
 
-        foreach (var key in new[] { NameNormalizer.Key(s.Name), NameNormalizer.Key(s.NameLocal) }.Distinct())
+        foreach (var key in new[] { NameNormalizer.Key(s.Name)}.Distinct())
         {
             if (!IsMatchable(key)) continue;
             if (!_byName.TryGetValue(key, out var list))

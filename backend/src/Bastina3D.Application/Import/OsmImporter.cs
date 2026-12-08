@@ -75,7 +75,6 @@ public partial class OsmImporter(IAppDbContext db, IOverpassClient overpass) : I
                 site = new HeritageSite
                 {
                     Name = name,
-                    NameLocal = nameLocal,
                     Slug = slug,
                     Category = category,
                     YearBuilt = year,
@@ -114,7 +113,6 @@ public partial class OsmImporter(IAppDbContext db, IOverpassClient overpass) : I
                 if (wikidata is not null && site.WikidataId is null && index.FindByWikidata(wikidata) is null)
                     site.WikidataId = wikidata;
 
-                site.NameLocal ??= nameLocal;
                 site.YearBuilt ??= year;
                 site.Period ??= OsmTagMapper.PeriodFromYear(site.YearBuilt);
                 site.Municipality = municipalities.Resolve(site.Municipality, MaxMunicipalityLength) ?? municipality;

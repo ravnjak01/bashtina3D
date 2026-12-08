@@ -43,8 +43,7 @@ public sealed class SiteStandardizer(IAppDbContext db)
                 names++;
             }
 
-            var local = NameNormalizer.CleanKeepScript(s.NameLocal);
-            s.NameLocal = local is null || local == s.Name ? null : NameNormalizer.Limit(local, MaxNameLength);
+ 
 
             var muni = catalog.Resolve(s.Municipality, MaxMunicipalityLength);
             if (muni != s.Municipality)
