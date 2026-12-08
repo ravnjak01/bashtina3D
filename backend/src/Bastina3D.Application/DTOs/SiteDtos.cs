@@ -13,7 +13,7 @@ string? Attribution,
 string? License);
 public record MediaDto(string Url, string? Caption, string? Attribution, string? License, int SortOrder);
     
-public record SiteDetailDto(Guid Id, string Name, string? NameLocal, string Slug, string? Description,
+public record SiteDetailDto(Guid Id, string Name, string? NameEn, string Slug, string? Description, string? DescriptionEn,
     SiteCategory Category, string? Period, int? YearBuilt, string? Municipality, bool IsNationalMonument,
     double Longitude, double Latitude, double? ElevationM, string? WikidataId, string? HeroImageUrl,
     ModelDto? Model, IReadOnlyList<MediaDto> Media);

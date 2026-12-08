@@ -18,8 +18,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         modelBuilder.Entity<HeritageSite>(e =>
         {
             e.Property(x => x.Name).HasMaxLength(300).IsRequired();
-            e.Property(x => x.NameLocal).HasMaxLength(300);
             e.Property(x => x.Slug).HasMaxLength(200).IsRequired();
+            e.Property(x => x.NameEn).HasMaxLength(300);
+            e.Property(x => x.DescriptionEn).HasMaxLength(4000);
             e.Property(x => x.Category).HasConversion<string>().HasMaxLength(40);
             e.Property(x => x.Period).HasMaxLength(100);
             e.Property(x => x.Municipality).HasMaxLength(150);

@@ -40,14 +40,30 @@ namespace Bastina3D.Infrastructure.Migrations
                     b.Property<string>("Description")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("DescriptionEn")
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<int>("DisplayPriority")
+                        .HasColumnType("int");
+
                     b.Property<double?>("ElevationM")
                         .HasColumnType("float");
 
                     b.Property<string>("HeroImageUrl")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<bool>("IsFeatured")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("IsNationalMonument")
                         .HasColumnType("bit");
+
+                    b.Property<bool>("IsPublished")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("LastVerifiedAt")
+                        .HasColumnType("datetime2");
 
                     b.Property<Point>("Location")
                         .IsRequired()
@@ -62,7 +78,7 @@ namespace Bastina3D.Infrastructure.Migrations
                         .HasMaxLength(300)
                         .HasColumnType("nvarchar(300)");
 
-                    b.Property<string>("NameLocal")
+                    b.Property<string>("NameEn")
                         .HasMaxLength(300)
                         .HasColumnType("nvarchar(300)");
 
@@ -84,6 +100,12 @@ namespace Bastina3D.Infrastructure.Migrations
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("SourceName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SourceUrl")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("UpdatedAtUtc")
                         .HasColumnType("datetime2");

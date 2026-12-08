@@ -27,7 +27,6 @@ public class WikidataEnricher(IAppDbContext db, IWikiClient wiki, ILogger<Wikida
             {
                 if (!entities.TryGetValue(site.WikidataId!, out var e)) continue;
 
-                site.NameLocal ??= e.LabelBs;
 
                 if (site.YearBuilt is null && e.InceptionYear is { } y)
                 {

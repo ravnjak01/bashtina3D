@@ -77,7 +77,6 @@ public class SiteService(IAppDbContext db) : ISiteService
         var site = new HeritageSite
         {
             Name = r.Name.Trim(),
-            NameLocal = r.NameLocal,
             Description = r.Description,
             Category = r.Category,
             Period = r.Period,
@@ -105,8 +104,8 @@ public class SiteService(IAppDbContext db) : ISiteService
 
             query = query.Where(s =>
                 EF.Functions.Like(s.Name, $"%{term}%") ||
-                (s.NameLocal != null &&
-                 EF.Functions.Like(s.NameLocal, $"%{term}%")));
+                EF.Functions.Like(s.NameEn, $"%{term}%")
+            );
         }
 
         if (TryParseBbox(q.Bbox, out var minLon, out var minLat, out var maxLon, out var maxLat))
@@ -132,7 +131,7 @@ public class SiteService(IAppDbContext db) : ISiteService
 
     private static IQueryable<SiteDetailDto> ProjectDetail(IQueryable<HeritageSite> query) =>
         query.Select(s => new SiteDetailDto(
-            s.Id, s.Name, s.NameLocal, s.Slug, s.Description, s.Category, s.Period, s.YearBuilt, s.Municipality,
+            s.Id, s.Name, s.NameEn, s.Slug, s.Description, s.DescriptionEn, s.Category, s.Period, s.YearBuilt, s.Municipality,
             s.IsNationalMonument, s.Location.X, s.Location.Y, s.ElevationM, s.WikidataId, s.HeroImageUrl,
             s.Model == null ? null : new ModelDto(s.Model.Url, s.Model.Scale, s.Model.HeadingDeg, s.Model.AltitudeOffsetM, s.Model.FileSizeBytes, s.Model.Format,
         s.Model.Attribution,
