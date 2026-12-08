@@ -1,5 +1,5 @@
 
-// src/components/MapPage.tsx
+// src/pages/MapPage.tsx
 
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
@@ -7,9 +7,9 @@ import type { FeatureCollection } from 'geojson';
 
 import { fetchSitesGeoJson } from '../api';
 import FilterBar from '../components/FilterBar';
-import MapView from '../components/MapView';
 import SidePanel from '../components/SidePanel';
 import type { SiteCategory } from '../types';
+import MapView from '../components/map/MapView';
 
 const EMPTY: FeatureCollection = {
   type: 'FeatureCollection',
