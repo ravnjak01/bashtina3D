@@ -57,33 +57,44 @@ export default function SidePanel({ slug, onClose }: { slug: string; onClose: ()
 
       {site && (
         <>
-         {heroUrl && (
+      
+{heroUrl && (
   <figure className="space-y-1">
-    {site.heroImageUrl ? (
-  <img
-    src={site.heroImageUrl}
-    alt={site.name}
-    className="h-full w-full object-cover"
-  />
-) : null}
+    <img
+      src={heroUrl}
+      alt={site.name}
+      className="h-56 w-full object-cover"
+    />
+
     {(site.heroImageAttribution || site.heroImageLicense) && (
       <figcaption className="px-3 text-[11px] leading-relaxed text-slate-500">
         {site.heroImageAttribution && (
-          <span>
-            Photo: {site.heroImageAttribution}
-          </span>
+          <p>
+            Photo by: {site.heroImageAttribution}
+          </p>
         )}
 
         {site.heroImageLicense && (
-          <span>
-            {site.heroImageAttribution ? ' · ' : ''}
+          <p>
             License: {site.heroImageLicense}
-          </span>
+          </p>
+        )}
+
+        {site.heroImageSourceUrl && (
+          <a
+            href={site.heroImageSourceUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline hover:text-blue-700"
+          >
+            View original source
+          </a>
         )}
       </figcaption>
     )}
   </figure>
 )}
+
 
           <div className="space-y-3 p-4">
             <span

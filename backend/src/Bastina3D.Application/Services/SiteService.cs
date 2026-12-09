@@ -28,6 +28,8 @@ public class SiteService(IAppDbContext db) : ISiteService
                 s.YearBuilt,
                 s.IsNationalMonument,
                 s.HeroImageUrl,
+                s.HeroImageAttribution,
+                s.HeroImageLicense,
                 s.Rank,
                 HasModel = s.Model != null,
                 s.Location
@@ -48,6 +50,8 @@ public class SiteService(IAppDbContext db) : ISiteService
                 { "isNationalMonument", r.IsNationalMonument },
                 { "hasModel", r.HasModel },
                 { "heroImageUrl", r.HeroImageUrl },
+                { "heroImageAttribution", r.HeroImageAttribution },
+                { "heroImageLicense", r.HeroImageLicense },
                                 { "rank", r.Rank }
             }));
         }
@@ -132,7 +136,8 @@ public class SiteService(IAppDbContext db) : ISiteService
     private static IQueryable<SiteDetailDto> ProjectDetail(IQueryable<HeritageSite> query) =>
         query.Select(s => new SiteDetailDto(
             s.Id, s.Name, s.NameEn, s.Slug, s.Description, s.DescriptionEn, s.Category, s.Period, s.YearBuilt, s.Municipality,
-            s.IsNationalMonument, s.Location.X, s.Location.Y, s.ElevationM, s.WikidataId, s.HeroImageUrl,
+             s.IsNationalMonument, s.Location.X, s.Location.Y, s.ElevationM, s.WikidataId, s.HeroImageUrl,
+             s.HeroImageAttribution, s.HeroImageLicense, null,
             s.Model == null ? null : new ModelDto(s.Model.Url, s.Model.Scale, s.Model.HeadingDeg, s.Model.AltitudeOffsetM, s.Model.FileSizeBytes, s.Model.Format,
         s.Model.Attribution,
         s.Model.License),
