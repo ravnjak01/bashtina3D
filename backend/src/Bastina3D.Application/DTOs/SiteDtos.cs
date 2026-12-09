@@ -15,7 +15,9 @@ public record MediaDto(string Url, string? Caption, string? Attribution, string?
     
 public record SiteDetailDto(Guid Id, string Name, string? NameEn, string Slug, string? Description, string? DescriptionEn,
     SiteCategory Category, string? Period, int? YearBuilt, string? Municipality, bool IsNationalMonument,
-    double Longitude, double Latitude, double? ElevationM, string? WikidataId, string? HeroImageUrl,
+    double Longitude, double Latitude, double? ElevationM, string? WikidataId, string? HeroImageUrl, string? HeroImageAttribution,
+string? HeroImageLicense,
+string? HeroImageSourceUrl,
     ModelDto? Model, IReadOnlyList<MediaDto> Media);
 
 public record CreateSiteRequest(

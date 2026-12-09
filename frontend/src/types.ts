@@ -12,5 +12,6 @@ export interface SiteDetail {
   isNationalMonument: boolean; longitude: number; latitude: number; elevationM: number | null;
   wikidataId: string | null; heroImageUrl: string | null; model: ModelInfo | null; media: MediaInfo[];
   heroImageAttribution: string | null; heroImageLicense: string | null;
+    heroImageSourceUrl?: string | null;
  
 }
