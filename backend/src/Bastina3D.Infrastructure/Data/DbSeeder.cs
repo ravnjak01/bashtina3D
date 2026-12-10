@@ -10,6 +10,8 @@ public static class DbSeeder
         await SeedSitesAsync(db, ct);
         await HeritageMediaSeed.SeedAsync(db, ct);
         await SeedStariMostModelAsync(db, webRootPath);
+      //  await SeedVijecnicaModelAsync(db, webRootPath);
+
     }
 
     public static async Task SeedSitesAsync(AppDbContext db, CancellationToken ct = default)
@@ -27,7 +29,7 @@ public static class DbSeeder
 
 
     }
- 
+
 
     public static async Task SeedStariMostModelAsync(AppDbContext db, string? webRootPath)
     {
@@ -68,6 +70,65 @@ public static class DbSeeder
             License = "CC BY 4.0",
             Attribution = "Autor modela"
         });
+    }
+           
+
+
+        public static async Task SeedVijecnicaModelAsync(
+    AppDbContext db,
+    string? webRootPath)
+    {
+        var vijecnica = await db.Sites
+            .AsNoTracking()
+            .FirstOrDefaultAsync(s => s.Slug == "vijecnica-sarajevo");
+
+        if (vijecnica is null)
+            return;
+
+        var alreadyHasModel = await db.Set<SiteModel3D>()
+            .AnyAsync(m => m.SiteId == vijecnica.Id);
+
+        if (alreadyHasModel)
+            return;
+
+        const string fileName = "VijecnicaStara.obj";
+        const string modelUrl = "/models/VijecnicaStara.obj";
+
+        long? fileSize = null;
+
+        if (!string.IsNullOrWhiteSpace(webRootPath))
+        {
+            var physicalPath = Path.Combine(
+                webRootPath,
+                "models",
+                fileName);
+
+            if (File.Exists(physicalPath))
+                fileSize = new FileInfo(physicalPath).Length;
+
+
+
+            Console.WriteLine($"WebRootPath: {webRootPath}");
+            Console.WriteLine($"Model path: {physicalPath}");
+            Console.WriteLine($"File exists: {File.Exists(physicalPath)}");
+        }
+
+        db.Set<SiteModel3D>().Add(new SiteModel3D
+        {
+            Id = SeedIds.FromKey(
+                $"SiteModel3D:{vijecnica.Slug}:{fileName}"),
+
+            SiteId = vijecnica.Id,
+            Url = modelUrl,
+            Scale = 1.0,
+            HeadingDeg = 0,
+            AltitudeOffsetM = 0,
+            FileSizeBytes = fileSize,
+            Format = "obj",
+            License = "CC BY 4.0",
+            Attribution = "Tarik Đapo"
+        });
+
 
         await db.SaveChangesAsync();
     }
