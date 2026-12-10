@@ -59,6 +59,7 @@ app.UseCors(FrontendCorsPolicy);
 var contentTypes = new FileExtensionContentTypeProvider();
 contentTypes.Mappings[".glb"] = "model/gltf-binary";
 contentTypes.Mappings[".gltf"] = "model/gltf+json";
+contentTypes.Mappings[".obj"] = "text/plain";
 app.UseStaticFiles(new StaticFileOptions
 {
     ContentTypeProvider = contentTypes

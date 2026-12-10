@@ -7,13 +7,15 @@ import {
   useState,
 } from 'react';
 
-import { Canvas } from '@react-three/fiber';
+import { Canvas, useLoader } from '@react-three/fiber';
 import {
   OrbitControls,
   Stage,
   useGLTF,
   useProgress,
 } from '@react-three/drei';
+import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
+import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
 
 interface ErrorBoundaryProps {
   children: React.ReactNode;
@@ -66,11 +68,36 @@ class ModelErrorBoundary extends Component<
   }
 }
 
-// 3D model
-function Model({ url }: { url: string }) {
+function GltfModel({ url }: { url: string }) {
   const { scene } = useGLTF(url);
 
   return <primitive object={scene} />;
+}
+
+function FbxModel({ url }: { url: string }) {
+  const model = useLoader(FBXLoader, url);
+
+  return <primitive object={model} />;
+}
+
+function ObjModel({ url }: { url: string }) {
+  const model = useLoader(OBJLoader, url);
+
+  return <primitive object={model} />;
+}
+
+function Model({ url }: { url: string }) {
+  const path = url.split(/[?#]/, 1)[0].toLowerCase();
+
+  if (path.endsWith('.fbx')) {
+    return <FbxModel url={url} />;
+  }
+
+  if (path.endsWith('.obj')) {
+    return <ObjModel url={url} />;
+  }
+
+  return <GltfModel url={url} />;
 }
 
 // Loader izvan Canvas komponente
