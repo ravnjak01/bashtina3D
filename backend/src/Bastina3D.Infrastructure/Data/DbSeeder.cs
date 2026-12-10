@@ -8,8 +8,11 @@ public static class DbSeeder
     public static async Task SeedAsync(AppDbContext db, string? webRootPath = null,CancellationToken ct = default)
     {
         await SeedSitesAsync(db, ct);
-        await HeritageMediaSeed.SeedAsync(db, ct);
+        await HeritageMediaSeed.SeedMostAsync(db, ct);
+        await HeritageMediaSeed.SeedVijecnicaAsync(db, ct);
+
         await SeedStariMostModelAsync(db, webRootPath);
+
       //  await SeedVijecnicaModelAsync(db, webRootPath);
 
     }
