@@ -40,6 +40,36 @@ public static class HeritageSiteSeed
             displayPriority: 100,
             sourceName: "UNESCO",
             sourceUrl: "https://whc.unesco.org/"
+        ),
+        CreateSite(
+            slug: "vijecnica-sarajevo",
+            name: "Gradska vijećnica Sarajevo",
+            nameEn: "Sarajevo City Hall",
+            description: "Gradska vijećnica u Sarajevu jedan je od najreprezentativnijih i najprepoznatljivijih objekata " +
+            "iz austrougarskog perioda u Bosni i Hercegovini, građen u pseudomaurskom stilu po uzoru na islamsku " +
+            "arhitekturu Španije i sjeverne Afrike. Izgradnja je započela 1892. godine, a svečano je otvorena 1896. godine " +
+            "kao sjedište gradske uprave. Nakon Drugog svjetskog rata u zgradi je smještena Nacionalna i univerzitetska " +
+            "biblioteka Bosne i Hercegovine, a tokom opsade Sarajeva u augustu 1992. godine teško je oštećena i zapaljena, " +
+            "pri čemu je uništen veliki dio knjižnog fonda. Nakon dugogodišnje obnove, Vijećnica je ponovo otvorena 2014. godine " +
+            "i danas predstavlja nacionalni spomenik Bosne i Hercegovine te simbol kulturnog naslijeđa, suživota i obnove.",
+            descriptionEn: "Sarajevo City Hall (Vijećnica) is one of the most representative and recognizable buildings " +
+            "from the Austro-Hungarian period in Bosnia and Herzegovina, built in the pseudo-Moorish style inspired by " +
+            "the Islamic architecture of Spain and North Africa. Construction began in 1892 and the building was formally " +
+            "inaugurated in 1896 as the seat of city administration. After World War II, it housed the National and University " +
+            "Library of Bosnia and Herzegovina, and during the siege of Sarajevo in August 1992 it was severely damaged and " +
+            "set on fire, destroying a vast portion of its library collection. Following extensive restoration, Vijećnica " +
+            "reopened in 2014 and stands today as a National Monument of Bosnia and Herzegovina and a symbol of cultural " +
+            "heritage, coexistence, and renewal.",
+            category: SiteCategory.Monument,
+            municipality: "Sarajevo",
+            isNationalMonument: true,
+            period: "19th century",
+            lon: 18.43339,
+            lat: 43.85917,
+            isFeatured: true,
+            displayPriority: 80,
+            sourceName: "Komisija za očuvanje nacionalnih spomenika BiH",
+            sourceUrl: "https://kons.gov.ba/"
         )
     ];
 
