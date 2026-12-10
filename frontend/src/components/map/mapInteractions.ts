@@ -22,7 +22,8 @@ export function setupMapInteractions(
     map.flyTo({
       center: [coordinates[0], coordinates[1]],
       zoom: Math.max(map.getZoom(), 15),
-      pitch: 65,
+      pitch: 0,
+      bearing: 0,
       duration: 1800,
     });
 
