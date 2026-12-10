@@ -89,7 +89,7 @@ export default function LandingPage() {
 
         <nav className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-6">
       <Link to="/" className={`${display} text-xl font-semibold tracking-tight`}>
-  Baština3D
+  Baština
 </Link>
          
 <Link to="/karta" className="text-sm font-medium">
@@ -103,7 +103,7 @@ export default function LandingPage() {
           </h1>
           <p className="mt-6 max-w-2xl text-base leading-relaxed text-white/85 sm:text-lg">
             Od srednjovjekovnih tvrđava i kamenih mostova do stećaka, sakralnih objekata i historijskih gradova – kulturna
-            baština Bosne i Hercegovine svjedoči o bogatoj prošlosti i susretu različitih civilizacija. Baština3D omogućava
+            baština Bosne i Hercegovine svjedoči o bogatoj prošlosti i susretu različitih civilizacija. Baština omogućava
             da ovo naslijeđe istražite kroz interaktivnu kartu, detaljne informacije i trodimenzionalne prikaze.
           </p>
           
@@ -129,7 +129,7 @@ export default function LandingPage() {
             </p>
             <p>
               Ta raznolikost nije zasebna po dijelovima: džamija, crkva i sinagoga često stoje u istom gradu, a stećak
-              pored ceste ima isto mjesto u priči kao tvrđava iznad rijeke. Baština3D ih okuplja na jednoj karti.
+              pored ceste ima isto mjesto u priči kao tvrđava iznad rijeke. Baština ih okuplja na jednoj karti.
             </p>
           </div>
         </section>
@@ -213,7 +213,7 @@ export default function LandingPage() {
       <footer className="bg-[#141b1d] py-14 text-sm leading-relaxed text-white/70">
         <div className="mx-auto grid max-w-6xl gap-10 px-6 md:grid-cols-[1.2fr_1fr_1fr]">
           <div>
-            <p className={`${display} text-xl font-semibold text-white`}>Baština3D</p>
+            <p className={`${display} text-xl font-semibold text-white`}>Baština</p>
             <p className="mt-3 max-w-sm">
               Interaktivna 3D karta historijskih lokaliteta i spomenika Bosne i Hercegovine.
             </p>
@@ -232,7 +232,7 @@ export default function LandingPage() {
             <p className="mt-3">
               Projekat je u razvoju. Podaci i modeli se dopunjavaju, a greške možete prijaviti putem kontakta.
             </p>
-            <p className="mt-3">© {new Date().getFullYear()} Baština3D</p>
+            <p className="mt-3">© {new Date().getFullYear()} Baština</p>
           </div>
         </div>
       </footer>
