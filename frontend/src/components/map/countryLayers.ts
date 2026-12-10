@@ -56,6 +56,11 @@ export function filterBaseMapToBosnia(
   const layers = map.getStyle().layers ?? [];
 
   for (const layer of layers) {
+    if (layer.type === 'fill-extrusion') {
+      map.setLayoutProperty(layer.id, 'visibility', 'none');
+      continue;
+    }
+
     if (
       layer.type === 'line' &&
       layer.id.toLowerCase().includes('boundary')

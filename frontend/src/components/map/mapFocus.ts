@@ -22,8 +22,8 @@ export function focusSite(
   map.flyTo({
     center: [longitude, latitude],
     zoom: 15,
-    pitch: 60,
-    bearing: -8,
+    pitch: 0,
+    bearing: 0,
     speed: 1.2,
     essential: true,
   });

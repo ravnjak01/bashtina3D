@@ -9,16 +9,16 @@ export function createMap(container: HTMLElement): MapLibreMap {
     style: MAP_STYLE,
     center: [17.75, 44.0],
     zoom: 7.4,
-    pitch: 38,
-    bearing: -8,
-    maxPitch: 65,
+    pitch: 0,
+    bearing: 0,
+    maxPitch: 0,
     minZoom: 7,
     maxZoom: 18,
     attributionControl: false,
   });
 
   map.addControl(
-    new maplibregl.NavigationControl({ visualizePitch: true }),
+    new maplibregl.NavigationControl({ visualizePitch: false }),
     'bottom-right'
   );
 
@@ -33,8 +33,8 @@ export function fitMapToBosnia(map: MapLibreMap): void {
     ],
     {
       padding: { top: 36, bottom: 36, left: 36, right: 380 },
-      pitch: 38,
-      bearing: -8,
+      pitch: 0,
+      bearing: 0,
       duration: 0,
     }
   );
