@@ -53,6 +53,6 @@ public static class DependencyInjection
 
         await db.Database.MigrateAsync();
         await DbSeeder.SeedAsync(db);
-        await DbSeeder.SeedStariMostModelAsync(db, webRootPath);
+      //  await DbSeeder.SeedStariMostModelAsync(db, webRootPath);
     }
 }
