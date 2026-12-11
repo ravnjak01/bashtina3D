@@ -2,6 +2,7 @@
 using Bastina3D.Application.Abstractions;
 using Bastina3D.Application.Interfaces;
 using Bastina3D.Infrastructure.Data;
+using Bastina3D.Infrastructure.Data.Seed;
 using Bastina3D.Infrastructure.Import;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;

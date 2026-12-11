@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace Bastina3D.Infrastructure.Data
+namespace Bastina3D.Infrastructure.Data.Seed
 {
     public static class SeedIds
     {
