@@ -14,4 +14,4 @@ export interface SiteDetail {
   heroImageAttribution: string | null; heroImageLicense: string | null;
     heroImageSourceUrl?: string | null;
  
-}
+}export type HistoricalPeriod = 'Medieval' | 'Ottoman' | 'AustroHungarian' | 'Twentieth' | 'Antiquity' | 'Prehistoric';

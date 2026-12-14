@@ -14,9 +14,10 @@ namespace Bastina3D.Application
         public static IServiceCollection AddApplication(this IServiceCollection services)
         {
             services.AddScoped<ISiteService, SiteService>();
-            services.AddScoped<IHeritageImporter, OsmImporter>();
-            services.AddScoped<IWikidataEnricher, WikidataEnricher>();
-            services.AddScoped<SiteStandardizer>();
+          //  services.AddScoped<IHeritageImporter, OsmImporter>();
+         
+            //services.AddScoped<IWikidataEnricher, WikidataEnricher>();
+            //services.AddScoped<SiteStandardizer>();
             services.AddScoped<SiteDeduplicator>();
             services.AddHttpClient<WikimediaImageImporter>();
 

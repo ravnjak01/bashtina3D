@@ -2,6 +2,7 @@ using Bastina3D.Application;
 using Bastina3D.Infrastructure;
 using Microsoft.AspNetCore.StaticFiles;
 using NetTopologySuite.IO.Converters;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -14,6 +15,7 @@ builder.Services.AddControllers().AddJsonOptions(o =>
 {
     o.JsonSerializerOptions.Converters.Add(new GeoJsonConverterFactory());
     o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+    o.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
 });
 
 const string FrontendCorsPolicy = "frontend";

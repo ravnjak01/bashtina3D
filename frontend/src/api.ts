@@ -1,6 +1,7 @@
 // src/api.ts
 import type { FeatureCollection } from 'geojson';
 import type { SiteCategory, SiteDetail } from './types';
+import type { SiteFilters } from './filterConfig';
 
 const BASE = (import.meta.env.VITE_API_URL ?? 'http://192.168.100.9:5055').replace(/\/+$/, '');
 
@@ -18,10 +19,13 @@ async function get<T>(path: string, signal?: AbortSignal): Promise<T> {
   return res.json();
 }
 
-export function fetchSitesGeoJson(p: { q?: string; category?: SiteCategory | '' }, signal?: AbortSignal) {
+export function fetchSitesGeoJson(f: SiteFilters, signal?: AbortSignal) {
   const qs = new URLSearchParams();
-  if (p.q) qs.set('q', p.q);
-  if (p.category) qs.set('category', p.category);
+  if (f.q.trim()) qs.set('q', f.q.trim());
+  f.categories.forEach(c => qs.append('categories', c));   // ?categories=Fortress&categories=Bridge
+  if (f.period) qs.append('periods', f.period);
+  if (f.nationalMonumentsOnly) qs.set('nationalMonumentsOnly', 'true');
+  if (f.with3dModelOnly) qs.set('with3dModelOnly', 'true');
   return get<FeatureCollection>(`/api/sites/geojson?${qs}`, signal);
 }
 

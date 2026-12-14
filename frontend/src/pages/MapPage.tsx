@@ -1,4 +1,3 @@
-
 // src/pages/MapPage.tsx
 
 import { useEffect, useState } from 'react';
@@ -8,8 +7,8 @@ import type { FeatureCollection } from 'geojson';
 import { fetchSitesGeoJson } from '../api';
 import FilterBar from '../components/FilterBar';
 import SidePanel from '../components/SidePanel';
-import type { SiteCategory } from '../types';
 import MapView from '../components/map/MapView';
+import { defaultFilters, type SiteFilters } from '../filterConfig';
 
 const EMPTY: FeatureCollection = {
   type: 'FeatureCollection',
@@ -17,8 +16,7 @@ const EMPTY: FeatureCollection = {
 };
 
 export default function MapPage() {
-  const [q, setQ] = useState('');
-  const [category, setCategory] = useState<SiteCategory | ''>('');
+  const [filters, setFilters] = useState<SiteFilters>(defaultFilters);
   const [data, setData] = useState<FeatureCollection>(EMPTY);
   const [selected, setSelected] = useState<string | null>(null);
 
@@ -33,7 +31,7 @@ export default function MapPage() {
     const ctrl = new AbortController();
 
     const t = setTimeout(() => {
-      fetchSitesGeoJson({ q, category }, ctrl.signal)
+      fetchSitesGeoJson(filters, ctrl.signal)
         .then(setData)
         .catch(e => {
           if (e.name !== 'AbortError') console.error(e);
@@ -44,7 +42,7 @@ export default function MapPage() {
       clearTimeout(t);
       ctrl.abort();
     };
-  }, [q, category]);
+  }, [filters]);
 
   return (
     <div className="relative h-full w-full">
@@ -55,10 +53,8 @@ export default function MapPage() {
       />
 
       <FilterBar
-        q={q}
-        category={category}
-        onQ={setQ}
-        onCategory={setCategory}
+        filters={filters}
+        onChange={setFilters}
         count={data.features.length}
       />
 

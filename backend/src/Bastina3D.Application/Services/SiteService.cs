@@ -100,16 +100,32 @@ public class SiteService(IAppDbContext db) : ISiteService
 
     private static IQueryable<HeritageSite> Filter(IQueryable<HeritageSite> query, SiteQuery q)
     {
-        if (q.Category is { } cat) query = query.Where(s => s.Category == cat);
+        if (q.Category is { } cat)
+            query = query.Where(s => s.Category == cat);
+
+        // Vrsta lokaliteta: OR unutar grupe
+        if (q.Categories is { Count: > 0 })
+        {
+            var cats = q.Categories.Distinct().ToList();
+            query = query.Where(s => cats.Contains(s.Category));
+        }
+
+        // Historijski period: prazno = svi periodi
+        if (q.Periods is { Count: > 0 })
+        {
+            var periods = q.Periods.Distinct().ToList();
+            query = query.Where(s => s.Period.HasValue && periods.Contains(s.Period.Value));
+        }
+        if (q.NationalMonumentsOnly)
+            query = query.Where(s => s.IsNationalMonument);
+
 
         if (!string.IsNullOrWhiteSpace(q.Q))
         {
             var term = q.Q.Trim();
-
             query = query.Where(s =>
                 EF.Functions.Like(s.Name, $"%{term}%") ||
-                EF.Functions.Like(s.NameEn, $"%{term}%")
-            );
+                EF.Functions.Like(s.NameEn, $"%{term}%"));
         }
 
         if (TryParseBbox(q.Bbox, out var minLon, out var minLat, out var maxLon, out var maxLat))

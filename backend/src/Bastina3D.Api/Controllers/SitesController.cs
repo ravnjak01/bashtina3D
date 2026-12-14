@@ -33,4 +33,6 @@ public class SitesController(ISiteService sites) : ControllerBase
         var created = await sites.CreateAsync(req, ct);
         return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
     }
+
+  
 }

@@ -12,7 +12,8 @@ namespace Bastina3D.Api.Controllers;
 
 [ApiController]
 [Route("api/admin")]
-public class AdminController(IHeritageImporter importer, IConfiguration config,IWikidataEnricher enricher, SiteStandardizer standardizer, SiteDeduplicator deduplicator) : ControllerBase
+public class AdminController(IHeritageImporter importer, IConfiguration config,IWikidataEnricher enricher, //SiteStandardizer standardizer//
+                                                                                                           SiteDeduplicator deduplicator) : ControllerBase
 {
     private const string ApiKeyHeaderName = "X-Api-Key";
 
@@ -59,35 +60,35 @@ public class AdminController(IHeritageImporter importer, IConfiguration config,I
         return Ok(new { updated = sites.Count });
     }
 
-    [HttpPost("standardize")]
-    public async Task<IActionResult> Standardize(
-           [FromQuery] bool apply = false,
-           CancellationToken ct = default)
-    {
-        Request.Headers.TryGetValue(ApiKeyHeaderName, out var headerValues);
-        var key = headerValues.FirstOrDefault();
+    //[HttpPost("standardize")]
+    //public async Task<IActionResult> Standardize(
+    //       [FromQuery] bool apply = false,
+    //       CancellationToken ct = default)
+    //{
+    //    Request.Headers.TryGetValue(ApiKeyHeaderName, out var headerValues);
+    //    var key = headerValues.FirstOrDefault();
 
-        //
-        //if (!Authorized(key))
-          //  return Unauthorized(new { message = "Invalid or missing API key." });
+    //    //
+    //    //if (!Authorized(key))
+    //      //  return Unauthorized(new { message = "Invalid or missing API key." });
 
-        var result = await standardizer.RunAsync(apply, ct);
-        return Ok(result);
-    }
+    //    var result = await standardizer.RunAsync(apply, ct);
+    //    return Ok(result);
+    //}
 
-    [HttpPost("deduplicate")]
-    public async Task<ActionResult<DeduplicateReport>> Deduplicate(
-        [FromQuery] bool apply = false,
-        [FromQuery] bool includeProximity = false,
-        CancellationToken ct = default)
-    {
-        Request.Headers.TryGetValue(ApiKeyHeaderName, out var headerValues);
-       // if (!Authorized(headerValues.FirstOrDefault()))
-         //   return Unauthorized(new { message = "Invalid or missing API key." });
+    //[HttpPost("deduplicate")]
+    //public async Task<ActionResult<DeduplicateReport>> Deduplicate(
+    //    [FromQuery] bool apply = false,
+    //    [FromQuery] bool includeProximity = false,
+    //    CancellationToken ct = default)
+    //{
+    //    Request.Headers.TryGetValue(ApiKeyHeaderName, out var headerValues);
+    //   // if (!Authorized(headerValues.FirstOrDefault()))
+    //     //   return Unauthorized(new { message = "Invalid or missing API key." });
 
-        var report = await deduplicator.DeduplicateAsync(apply, includeProximity, ct);
-        return Ok(report);
-    }
+    //    var report = await deduplicator.DeduplicateAsync(apply, includeProximity, ct);
+    //    return Ok(report);
+    //}
 
 
     [HttpPost("import/wikimedia-images")]
