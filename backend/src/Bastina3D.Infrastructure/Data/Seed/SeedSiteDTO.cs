@@ -16,7 +16,7 @@ public sealed class SeedSiteDto
 
     public SiteCategory Category { get; set; }
 
-    public string? Period { get; set; }
+    public HistoricalPeriod? Period { get; set; }
 
     public int? YearBuilt { get; set; }
 

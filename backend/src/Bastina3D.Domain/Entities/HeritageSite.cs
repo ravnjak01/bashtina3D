@@ -16,7 +16,7 @@ namespace Bastina3D.Domain.Entities
         public string? DescriptionEn { get; set; }
 
         public SiteCategory Category { get; set; }
-        public string? Period { get; set; }
+        public HistoricalPeriod? Period { get; set; }
         public int? YearBuilt { get; set; }
 
         public string? Municipality { get; set; }

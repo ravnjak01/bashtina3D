@@ -32,10 +32,14 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.HasIndex(x => x.WikidataId).IsUnique();
             e.HasIndex(x => new { x.OsmType, x.OsmId }).IsUnique();
 
+            e.Property(x=>x.Period).HasConversion<string>().HasMaxLength(100);
+
             e.HasOne(x => x.Model)
                 .WithOne()
                 .HasForeignKey<SiteModel3D>(m => m.SiteId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+
 
             e.HasMany(x => x.Media)
                 .WithOne()
