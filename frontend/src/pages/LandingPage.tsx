@@ -59,7 +59,7 @@ const featured = [
     meta: "Srednjovjekovni stećci",
     text: "Poznata po bogato ukrašenim stećcima, upisana na UNESCO-ovu listu zajedno s drugim nekropolama.",
     img: assetImg("Radimlja.jpg"),
-    slug: "radimlja",
+    slug: "necropola-radimlja-stolac",
   },
 ];
 
