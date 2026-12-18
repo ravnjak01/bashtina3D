@@ -3,6 +3,8 @@
 // <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 
 import { Link } from 'react-router-dom';
+import previewVideo from '../assets/videos/BiH_3D_Map.mp4';
+
 
 const MAP_URL = "/karta"; // promijeniti u rutu karte (ili koristiti <Link> iz react-routera)
 
@@ -204,7 +206,18 @@ export default function LandingPage() {
             </div>
 
             {/* Mjesto za screenshot/video 3D pregleda. Zamijeniti kad bude spremno. */}
-            <Photo src="/images/3d-preview.jpg" className="aspect-square overflow-hidden rounded-sm lg:aspect-[4/5]" />
+           <div className="aspect-square overflow-hidden rounded-sm bg-[#3b4a4d] lg:aspect-[4/5]">
+  <video
+    src={previewVideo}
+    autoPlay
+    loop
+    muted
+    playsInline
+    preload="metadata"
+    className="h-full w-full object-cover"
+  />
+</div>
+
           </div>
         </section>
       </main>
