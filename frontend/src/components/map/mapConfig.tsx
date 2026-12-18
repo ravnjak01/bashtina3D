@@ -9,9 +9,9 @@ export function createMap(container: HTMLElement): MapLibreMap {
     style: MAP_STYLE,
     center: [17.75, 44.0],
     zoom: 7.4,
-    pitch: 0,
+    pitch: 40,
     bearing: 0,
-    maxPitch: 0,
+    maxPitch: 75,
     minZoom: 7,
     maxZoom: 18,
     attributionControl: false,
@@ -33,7 +33,7 @@ export function fitMapToBosnia(map: MapLibreMap): void {
     ],
     {
       padding: { top: 36, bottom: 36, left: 36, right: 380 },
-      pitch: 0,
+      pitch: 40,
       bearing: 0,
       duration: 0,
     }

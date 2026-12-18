@@ -25,15 +25,8 @@ export function addCountryMask(
     type: 'fill',
     source: COUNTRY_MASK_SOURCE_ID,
     paint: {
-      'fill-color': '#0f172a',
-      'fill-opacity': [
-        'interpolate',
-        ['linear'],
-        ['zoom'],
-        7, 0.45,
-        9, 0.35,
-        11, 0.22,
-      ],
+      'fill-color': '#111719',
+      'fill-opacity': 1,
     },
   });
 }
