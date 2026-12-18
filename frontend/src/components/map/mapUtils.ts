@@ -23,7 +23,7 @@ function ensureCounterClockwise(ring: Position[]): Position[] {
 
 /**
  * Kreira poligon koji pokriva svijet, a geometrija BiH predstavlja rupu.
- * Time se može zatamniti područje izvan granica BiH.
+ * Time se može obojiti područje izvan granica BiH bez prekrivanja BiH.
  */
 export function createCountryMaskGeoJSON(
   countryGeoJson: Feature<Polygon | MultiPolygon> | Polygon | MultiPolygon
